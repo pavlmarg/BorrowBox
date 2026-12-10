@@ -25,7 +25,7 @@ import { DATA_SOURCE } from '@borrowbox/service-kit';
 import {
   findLenderProfile,
   findLenderVerifiedAt,
-  isLenderDeleted,
+  isLenderBlocked,
   lockLenderItems,
 } from '../lenders/lenders.repository';
 import { PhotoQueue } from '../photos/photo-queue';
@@ -54,6 +54,7 @@ import {
   type ItemRow,
 } from './items.repository';
 import { NEW_PLACE_MIN_MOVE_M, offsetForPin } from './location-fuzz';
+import { itemReportsBy } from '../reports/reports.repository';
 
 const NOT_FOUND = () => new CatalogError('NOT_FOUND', 'Item not found');
 const ID_TAKEN = () =>
@@ -329,6 +330,12 @@ export class ItemsService {
       items: rows.map((row) =>
         toOwnItem(row, photos.get(row.id) ?? [], this.photosBaseUrl),
       ),
+      itemReports: (await itemReportsBy(tx, user.userId)).map((r) => ({
+        itemId: r.item_id,
+        reason: r.reason,
+        details: r.details,
+        at: r.created_at.toISOString(),
+      })),
     };
   }
 
@@ -393,14 +400,14 @@ export class ItemsService {
   }
 
   /**
-   * Access tokens outlive an account deletion by up to 15 minutes; once
-   * Catalog has processed the deletion, the account may not write anymore.
+   * Access tokens outlive an account deletion or a suspension by up to 15
+   * minutes; once Catalog has processed it, the account may not write.
    */
   private async assertLenderActive(
     tx: EntityManager,
     user: AuthUser,
   ): Promise<void> {
-    if (await isLenderDeleted(tx, user.userId)) {
+    if (await isLenderBlocked(tx, user.userId)) {
       throw new CatalogError('UNAUTHENTICATED', 'Authentication required');
     }
   }
@@ -413,6 +420,7 @@ export class ItemsService {
   ): Promise<ItemRow> {
     const row = await lockOwnItem(tx, itemId, user.userId);
     if (!row || row.status === 'DELETED') throw NOT_FOUND();
+    assertNotRemoved(row.status);
     return row;
   }
 
@@ -429,6 +437,19 @@ export class ItemsService {
   private async view(tx: EntityManager, row: ItemRow): Promise<OwnItem> {
     const photos = await listPhotos(tx, [row.id]);
     return toOwnItem(row, photos.get(row.id) ?? [], this.photosBaseUrl);
+  }
+}
+
+/**
+ * An admin removed the listing (ADR-0031): frozen, its lender may only
+ * delete it (or wait for an admin to restore it).
+ */
+export function assertNotRemoved(status: ItemStatus): void {
+  if (status === 'REMOVED') {
+    throw new CatalogError(
+      'INVALID_STATE',
+      'This listing was removed by BorrowBox; you can only delete it',
+    );
   }
 }
 

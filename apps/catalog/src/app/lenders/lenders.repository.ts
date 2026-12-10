@@ -1,5 +1,14 @@
 import type { EntityManager } from 'typeorm';
-import type { ProfilePhotoUrls } from '@borrowbox/contracts';
+import type { ProfilePhotoUrls, RatingSummary } from '@borrowbox/contracts';
+
+/**
+ * SQL: lender `l` is shown publicly: not erased, and not suspended now
+ * (ADR-0031; a suspension past its end counts as lifted). Fixed SQL.
+ */
+export const LENDER_SHOWN =
+  '(l.deleted_at IS NULL AND NOT EXISTS (' +
+  ' SELECT 1 FROM lender_suspensions s WHERE s.user_id = l.user_id' +
+  '    AND s.suspended AND (s.until IS NULL OR s.until > now())))';
 
 /**
  * The `lenders` read model: every account's display name, profile photo
@@ -96,6 +105,47 @@ export async function markLenderDeleted(
     [userId, occurredAt],
   );
   await tx.query(`DELETE FROM verified_lenders WHERE user_id = $1`, [userId]);
+  await tx.query(`DELETE FROM item_reports WHERE reporter_id = $1`, [userId]);
+  await tx.query(`DELETE FROM lender_suspensions WHERE user_id = $1`, [userId]);
+}
+
+/** From `user.suspended` / `user.unsuspended` (ADR-0031); the newest event wins. */
+export async function saveLenderSuspension(
+  tx: EntityManager,
+  userId: string,
+  suspended: boolean,
+  until: string | null,
+  occurredAt: string,
+): Promise<void> {
+  await tx.query(
+    `INSERT INTO lender_suspensions (user_id, suspended, until, changed_at)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (user_id) DO UPDATE
+       SET suspended = EXCLUDED.suspended,
+           until = EXCLUDED.until,
+           changed_at = EXCLUDED.changed_at
+       WHERE lender_suspensions.changed_at < EXCLUDED.changed_at`,
+    [userId, suspended, suspended ? until : null, occurredAt],
+  );
+}
+
+/**
+ * From `review.created` / `review.removed` (ADR-0030): the person's stars
+ * as Bookings counted them; the newest event wins, nothing is added up here.
+ */
+export async function saveLenderRating(
+  tx: EntityManager,
+  userId: string,
+  summary: RatingSummary,
+  occurredAt: string,
+): Promise<void> {
+  await tx.query(
+    `UPDATE lenders
+        SET rating_count = $2, rating_total = $3, rating_updated_at = $4
+      WHERE user_id = $1 AND deleted_at IS NULL
+        AND (rating_updated_at IS NULL OR rating_updated_at < $4)`,
+    [userId, summary.count, summary.total, occurredAt],
+  );
 }
 
 /**
@@ -117,18 +167,22 @@ export async function lockLenderItems(
 }
 
 /**
- * True once Catalog has processed the account's deletion. Access tokens stay
- * valid for up to 15 minutes, so write commands check this too.
+ * True while the account may not write: erased, or suspended now. Access
+ * tokens outlive both by up to 15 minutes.
  */
-export async function isLenderDeleted(
+export async function isLenderBlocked(
   tx: EntityManager,
   lenderId: string,
 ): Promise<boolean> {
-  const rows: unknown[] = await tx.query(
-    `SELECT 1 FROM lenders WHERE user_id = $1 AND deleted_at IS NOT NULL`,
+  const [{ blocked }]: Array<{ blocked: boolean }> = await tx.query(
+    `SELECT EXISTS (SELECT 1 FROM lenders
+                     WHERE user_id = $1 AND deleted_at IS NOT NULL)
+         OR EXISTS (SELECT 1 FROM lender_suspensions
+                     WHERE user_id = $1 AND suspended
+                       AND (until IS NULL OR until > now())) AS blocked`,
     [lenderId],
   );
-  return rows.length > 0;
+  return blocked;
 }
 
 /** The live lender's stored name, photo and bio, for their data export; null if unknown or deleted. */

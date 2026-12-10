@@ -28,6 +28,8 @@ export interface CatalogHarness extends ServiceHarness<CatalogRpcContract> {
   keys: TestKeys;
   /** A valid access token for `userId`, signed as Identity would. */
   tokenFor(userId: string): Promise<string>;
+  /** An admin's token (ADR-0031), signed in `minutesAgo` minutes ago. */
+  adminTokenFor(userId: string, minutesAgo?: number): Promise<string>;
 }
 
 export async function startCatalog(urls: {
@@ -78,5 +80,14 @@ export async function startCatalog(urls: {
     keys,
     tokenFor: async (userId) =>
       (await signer.sign({ userId, sessionId: randomUUID() })).token,
+    adminTokenFor: async (userId, minutesAgo = 0) =>
+      (
+        await signer.sign({
+          userId,
+          sessionId: randomUUID(),
+          role: 'ADMIN',
+          authTime: new Date(Date.now() - minutesAgo * 60_000),
+        })
+      ).token,
   };
 }

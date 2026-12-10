@@ -69,9 +69,12 @@ describe('Catalog AppModule (integration)', () => {
       );
       expect(rows).toEqual(
         [
+          'admin_actions',
           'item_bookings',
           'item_photos',
+          'item_reports',
           'items',
+          'lender_suspensions',
           'lenders',
           'migrations',
           'outbox',
@@ -88,7 +91,7 @@ describe('Catalog AppModule (integration)', () => {
     }
     // Idempotent: nothing left to run.
     expect(await catalog.dataSource.showMigrations()).toBe(false);
-    expect(MIGRATIONS).toHaveLength(7);
+    expect(MIGRATIONS).toHaveLength(8);
   });
 
   it('publishes outbox events to RabbitMQ through the relay', async () => {
