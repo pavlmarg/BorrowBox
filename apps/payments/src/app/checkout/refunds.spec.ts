@@ -121,7 +121,8 @@ describe('Refunds and settlement (integration)', () => {
 
   const cancel = (
     b: BookingSnapshotV1,
-    reason: 'RENTER' | 'LENDER' | 'ITEM_DELETED' | 'ACCOUNT_DELETED',
+    reason:
+      'RENTER' | 'LENDER' | 'ITEM_DELETED' | 'ITEM_REMOVED' | 'ACCOUNT_DELETED',
     erasedUserId?: string,
   ) =>
     service.receive(
@@ -233,6 +234,31 @@ describe('Refunds and settlement (integration)', () => {
       await service.runDue();
       expect(refundsOf(byRenter.intent)).toEqual([7000]);
       expect(refundsOf(byLender.intent)).toEqual([7200]);
+    });
+
+    it("treats a suspension like an erasure (ADR-0031, A8), and a removed listing as not the renter's doing", async () => {
+      const renterOut = await paidBooking(30);
+      await service.receive(
+        createEnvelope(BookingCancelledV1, {
+          ...renterOut.b,
+          reason: 'ACCOUNT_SUSPENDED',
+          suspendedUserId: renterOut.b.renterId,
+        }),
+      );
+      const lenderOut = await paidBooking(30);
+      await service.receive(
+        createEnvelope(BookingCancelledV1, {
+          ...lenderOut.b,
+          reason: 'ACCOUNT_SUSPENDED',
+          suspendedUserId: lenderOut.b.lenderId,
+        }),
+      );
+      const removed = await paidBooking(30);
+      await cancel(removed.b, 'ITEM_REMOVED');
+      await service.runDue();
+      expect(refundsOf(renterOut.intent)).toEqual([7000]);
+      expect(refundsOf(lenderOut.intent)).toEqual([7200]);
+      expect(refundsOf(removed.intent)).toEqual([7200]);
     });
 
     it('refunds everything when the booking never went ahead (no booking.paid seen)', async () => {

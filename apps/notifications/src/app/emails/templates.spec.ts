@@ -143,4 +143,15 @@ describe('renderNotification', () => {
       'Someone would like to borrow',
     );
   });
+
+  it("escapes an admin's reasons in the HTML", () => {
+    const email = renderNotification(
+      input({
+        kind: 'LISTING_REMOVED',
+        data: { ...input().data, note: 'Weapons <script>x</script>' },
+      }),
+    );
+    expect(email.text).toContain('Our reasons: Weapons <script>x</script>');
+    expect(email.html).not.toContain('<script>');
+  });
 });
