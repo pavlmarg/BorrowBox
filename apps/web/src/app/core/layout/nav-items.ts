@@ -8,6 +8,8 @@ export interface NavItem {
   readonly route?: string;
   /** Hidden from signed-out visitors (E3). */
   readonly requiresAuth?: boolean;
+  /** Shown to admins only (ADR-0031). */
+  readonly requiresAdmin?: boolean;
   /** Reached through the avatar, not listed in the bar or drawer. */
   readonly accountMenu?: boolean;
 }
@@ -29,6 +31,13 @@ export const MAIN_NAV: readonly NavItem[] = [
     route: '/profile',
     requiresAuth: true,
     accountMenu: true,
+  },
+  {
+    key: 'admin',
+    icon: 'shield',
+    route: '/admin',
+    requiresAuth: true,
+    requiresAdmin: true,
   },
 ];
 

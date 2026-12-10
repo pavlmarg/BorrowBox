@@ -45,3 +45,24 @@ export const guestGuard: CanMatchFn = async () => {
     ? inject(Router).parseUrl(DEFAULT_AFTER_LOGIN)
     : true;
 };
+
+/**
+ * The admin area (ADR-0031): admins only. Others never see it; the gateway
+ * and the services refuse their calls anyway.
+ */
+export const adminGuard: CanMatchFn = async (_route, segments) => {
+  const auth = inject(AuthStore);
+  const router = inject(Router);
+  const target = router.currentNavigation()?.extractedUrl;
+  await auth.init();
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/auth/login'], {
+      queryParams: {
+        returnUrl: target
+          ? router.serializeUrl(target)
+          : `/${segments.map((s) => s.path).join('/')}`,
+      },
+    });
+  }
+  return auth.user()?.role === 'ADMIN' ? true : router.parseUrl('/explore');
+};

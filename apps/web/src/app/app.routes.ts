@@ -1,5 +1,5 @@
 import type { Route } from '@angular/router';
-import { authGuard } from './core/auth/auth.guards';
+import { adminGuard, authGuard } from './core/auth/auth.guards';
 
 /** The start page, signed in or not: Explore is public (E2). */
 export const startPage = () => '/explore';
@@ -81,6 +81,13 @@ export const appRoutes: Route[] = [
           import('./features/profile/profile.routes').then(
             (m) => m.profileRoutes,
           ),
+      },
+      {
+        // The admin area (ADR-0031): admins only, loaded only for them.
+        path: 'admin',
+        canMatch: [adminGuard],
+        loadChildren: () =>
+          import('./features/admin/admin.routes').then((m) => m.adminRoutes),
       },
       {
         path: 'settings',
