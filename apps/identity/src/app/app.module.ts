@@ -15,6 +15,8 @@ import { EmailLinksModule } from './email/email-links.module';
 import { PhotosModule } from './photos/photos.module';
 import { MeModule } from './users/me.module';
 import { GoogleAuthModule } from './oauth/google-auth.module';
+import { AdminModule } from './admin/admin.module';
+import { IdVerificationModule } from './verification/id-verification.module';
 
 export const configModule = serviceConfigModule('identity', validateConfig);
 
@@ -38,6 +40,8 @@ export const configModule = serviceConfigModule('identity', validateConfig);
     MeModule,
     GoogleAuthModule,
     EmailLinksModule,
+    AdminModule,
+    IdVerificationModule,
   ],
   providers: [
     { provide: APP_PIPE, useValue: rpcValidationPipe },

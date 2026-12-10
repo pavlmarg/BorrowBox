@@ -109,6 +109,8 @@ describe('Identity Google sign-in (integration)', () => {
       photo: null,
       photoUpload: null,
       bio: null,
+      role: 'USER',
+      idVerification: 'NONE',
       createdAt: expect.any(String),
     });
     const verifier = await createAccessTokenVerifier(identity.keys);

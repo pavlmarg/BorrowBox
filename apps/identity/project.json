@@ -73,6 +73,20 @@
       "options": {
         "command": "node dist/apps/identity/main.js republish-registered"
       }
+    },
+    "make-admin": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node dist/apps/identity/main.js make-admin"
+      }
+    },
+    "remove-admin": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node dist/apps/identity/main.js remove-admin"
+      }
     }
   }
 }

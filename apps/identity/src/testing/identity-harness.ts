@@ -38,6 +38,8 @@ export async function startIdentity(urls: {
   s3?: HarnessStorage;
   /** Extra env, e.g. GOOGLE_* pointing at a FakeOidcProvider. */
   env?: Record<string, string>;
+  /** Providers to replace, e.g. Stripe Identity with a fake. */
+  overrides?: Array<{ token: symbol; value: unknown }>;
 }): Promise<IdentityHarness> {
   const keys = generateTestKeys();
   const port = await freePort();
@@ -65,6 +67,7 @@ export async function startIdentity(urls: {
       ...urls.env,
     },
     loadAppModule: async () => (await import('../app/app.module')).AppModule,
+    overrides: urls.overrides,
   });
   return { ...harness, keys };
 }

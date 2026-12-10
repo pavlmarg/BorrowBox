@@ -2,11 +2,13 @@ import type { EntityManager } from 'typeorm';
 import {
   createEnvelope,
   UserProfileUpdatedV1,
+  type IdVerificationStatus,
   type Locale,
   type OAuthProvider,
   type ProfilePhotoUploadStatus,
   type PublicProfile,
   type UserProfile,
+  type UserRole,
 } from '@borrowbox/contracts';
 import { addToOutbox } from '@borrowbox/outbox';
 import { profilePhotoUrls } from '../photos/photos.repository';
@@ -23,6 +25,22 @@ interface ProfileRow {
   email_verified: boolean;
   created_at: Date;
   providers: OAuthProvider[];
+  role: UserRole;
+  id_status: string | null;
+}
+
+/** Stripe's `canceled` reads as never started: the person may begin again. */
+export function idVerificationStatus(
+  stored: string | null,
+): IdVerificationStatus {
+  switch (stored) {
+    case 'PENDING':
+    case 'REQUIRES_INPUT':
+    case 'VERIFIED':
+      return stored;
+    default:
+      return 'NONE';
+  }
 }
 
 /** Like {@link findProfile}, for callers that just created or verified the user. */
@@ -44,6 +62,8 @@ export async function findProfile(
 ): Promise<UserProfile | null> {
   const rows: ProfileRow[] = await db.query(
     `SELECT u.id, u.email, u.display_name, u.locale, u.created_at, u.photo_key, u.bio,
+            u.role,
+            (SELECT v.status FROM id_verifications v WHERE v.user_id = u.id) AS id_status,
             (SELECT p.status FROM user_photos p WHERE p.user_id = u.id) AS photo_upload,
             u.password_hash IS NOT NULL      AS has_password,
             u.email_verified_at IS NOT NULL  AS email_verified,
@@ -70,6 +90,8 @@ export async function findProfile(
       : null,
     photoUpload: row.photo_upload,
     bio: row.bio,
+    role: row.role,
+    idVerification: idVerificationStatus(row.id_status),
     createdAt: row.created_at.toISOString(),
   };
 }

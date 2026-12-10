@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { runService } from '@borrowbox/service-kit';
 import { AppModule, MigrateModule } from './app/app.module';
+import { makeAdmin, removeAdmin } from './app/admin/admin-tasks';
 import {
   republishRegistered,
   republishUsers,
@@ -15,5 +16,8 @@ runService({
   tasks: {
     'republish-users': republishUsers,
     'republish-registered': republishRegistered,
+    // The only way to make or unmake an admin (ADR-0031).
+    'make-admin': makeAdmin,
+    'remove-admin': removeAdmin,
   },
 });
