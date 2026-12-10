@@ -7,6 +7,7 @@ import type { DataSource } from 'typeorm';
 import {
   ItemCreatedV1,
   ItemDeletedV1,
+  ItemRemovedV1,
   ItemUpdatedV1,
   type EventEnvelope,
 } from '@borrowbox/contracts';
@@ -27,7 +28,11 @@ import { ChatPublisher, ChatPushes } from '../messaging/chat-publisher';
 import { lockOpenOffers } from '../messaging/messaging.repository';
 import { withdrawOffers } from '../messaging/offer-withdrawals';
 import { ItemDeletedPayload, parseItemSnapshot } from './event-payloads';
-import { markItemDeleted, saveItemSnapshot } from './items.repository';
+import {
+  markItemDeleted,
+  markItemRemoved,
+  saveItemSnapshot,
+} from './items.repository';
 
 /** Also the consumer name in `processed_events`. */
 export const ITEM_EVENTS_QUEUE = 'bookings.item-events';
@@ -52,6 +57,7 @@ export class ItemEventsConsumer implements OnApplicationBootstrap {
         ItemCreatedV1.routingKey,
         ItemUpdatedV1.routingKey,
         ItemDeletedV1.routingKey,
+        ItemRemovedV1.routingKey,
       ],
       handler: (envelope, { routingKey }) => this.handle(envelope, routingKey),
     });
@@ -66,6 +72,34 @@ export class ItemEventsConsumer implements OnApplicationBootstrap {
         await handleOnce(this.dataSource, ITEM_EVENTS_QUEUE, envelope, (tx) =>
           saveItemSnapshot(tx, item, envelope.occurredAt),
         );
+        return;
+      }
+      case ItemRemovedV1.routingKey: {
+        // An admin took the listing down (ADR-0031): like a deletion for
+        // what's open (a full refund), but the item may come back later
+        // (`item.updated`, as PAUSED), so it isn't marked deleted.
+        const { itemId } = parsePayload(envelope, ItemDeletedPayload);
+        const pushes = new ChatPushes();
+        const ran = await handleOnce(
+          this.dataSource,
+          ITEM_EVENTS_QUEUE,
+          envelope,
+          async (tx) => {
+            await lockItemBookings(tx, itemId);
+            await markItemRemoved(tx, itemId, envelope.occurredAt);
+            const offers = await lockOpenOffers(tx, { itemId });
+            const ids = await lockBookingsToCancel(tx, { itemId });
+            await cancelBookings(tx, ids, 'ITEM_REMOVED', envelope, pushes);
+            await withdrawOffers(
+              tx,
+              offers,
+              'ITEM_REMOVED',
+              { causedBy: envelope },
+              pushes,
+            );
+          },
+        );
+        if (ran) await this.chat.flush(pushes);
         return;
       }
       case ItemDeletedV1.routingKey: {

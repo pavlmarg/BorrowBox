@@ -37,6 +37,8 @@ export interface BookingsHarness extends ServiceHarness<BookingsServiceContract>
   keys: TestKeys;
   /** A valid access token for `userId`, signed as Identity would. */
   tokenFor(userId: string): Promise<string>;
+  /** An admin's token (ADR-0031), signed in `minutesAgo` minutes ago. */
+  adminTokenFor(userId: string, minutesAgo?: number): Promise<string>;
   /** Hands an event straight to Bookings' consumer (no broker). */
   receive(envelope: EventEnvelope): Promise<void>;
   /**
@@ -127,6 +129,15 @@ export async function startBookings(urls: {
     keys,
     tokenFor: async (userId) =>
       (await signer.sign({ userId, sessionId: randomUUID() })).token,
+    adminTokenFor: async (userId, minutesAgo = 0) =>
+      (
+        await signer.sign({
+          userId,
+          sessionId: randomUUID(),
+          role: 'ADMIN',
+          authTime: new Date(Date.now() - minutesAgo * 60_000),
+        })
+      ).token,
     receive,
     addUser: async ({
       name = 'Maria',

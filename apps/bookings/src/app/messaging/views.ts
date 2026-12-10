@@ -67,6 +67,7 @@ export function toMessageView(
     text:
       m.body === null ? null : mine || unlocked ? m.body : maskContacts(m.body),
     deleted: m.deleted,
+    removed: m.removed_at !== null,
     systemCode: m.system_code,
     bookingId: m.booking_id,
     offer: m.offer ? toOfferView(m.offer) : null,

@@ -1,3 +1,9 @@
+import {
+  reviewReportsBy,
+  reviewsAbout,
+  reviewsByAuthor,
+  toReviewView,
+} from '../reviews/reviews.repository';
 import { Inject, Injectable } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
 import type { AuthUser } from '@borrowbox/auth';
@@ -27,8 +33,11 @@ import {
   canBePaid,
   findUser,
   lockUserBookings,
+  isGone,
+  isIdVerified,
 } from '../read-models/users.repository';
 import { BookingsError } from '../rpc/rpc-errors';
+import { needsIdCheck } from './id-check';
 import {
   acceptBooking,
   hasSomethingToPay,
@@ -138,7 +147,7 @@ export class BookingsService {
       // other (the open-request limit) and with the account's erasure.
       await lockUserBookings(tx, user.userId);
       const renter = await findUser(tx, user.userId);
-      if (renter?.deleted_at) throw unauthenticated();
+      if (isGone(renter)) throw unauthenticated();
 
       const existing = await findBooking(tx, dto.bookingId);
       if (existing) {
@@ -162,7 +171,7 @@ export class BookingsService {
         throw new BookingsError('OWN_ITEM', "You can't book your own item");
       }
       const lender = await findUser(tx, item.lender_id);
-      if (item.status !== 'ACTIVE' || lender?.deleted_at) {
+      if (item.status !== 'ACTIVE' || isGone(lender)) {
         throw new BookingsError(
           'ITEM_UNAVAILABLE',
           "This item can't be booked right now",
@@ -172,6 +181,12 @@ export class BookingsService {
         throw new BookingsError(
           'EMAIL_NOT_VERIFIED',
           'Confirm your email address before booking',
+        );
+      }
+      if (needsIdCheck(item.deposit_cents) && !isIdVerified(renter)) {
+        throw new BookingsError(
+          'ID_VERIFICATION_REQUIRED',
+          'Verify your ID to book items with a deposit this high',
         );
       }
 
@@ -396,14 +411,25 @@ export class BookingsService {
   async exportMe(user: AuthUser): Promise<BookingsDataExport> {
     const tx = this.dataSource.manager;
     const me = await findUser(tx, user.userId);
-    const [asRenter, asLender, handoffs, conditionPhotos, claims] =
-      await Promise.all([
-        listAllBookings(tx, user.userId, 'RENTER'),
-        listAllBookings(tx, user.userId, 'LENDER'),
-        listHandoffsForExport(tx, user.userId),
-        this.photos.exportOf(tx, user.userId),
-        listClaimsForExport(tx, user.userId),
-      ]);
+    const [
+      asRenter,
+      asLender,
+      handoffs,
+      conditionPhotos,
+      claims,
+      written,
+      received,
+      reports,
+    ] = await Promise.all([
+      listAllBookings(tx, user.userId, 'RENTER'),
+      listAllBookings(tx, user.userId, 'LENDER'),
+      listHandoffsForExport(tx, user.userId),
+      this.photos.exportOf(tx, user.userId),
+      listClaimsForExport(tx, user.userId),
+      reviewsByAuthor(tx, user.userId),
+      reviewsAbout(tx, user.userId),
+      reviewReportsBy(tx, user.userId),
+    ]);
     return {
       exportedAt: new Date().toISOString(),
       profile:
@@ -420,6 +446,14 @@ export class BookingsService {
       handoffs,
       conditionPhotos,
       claims,
+      reviewsWritten: written.map(toReviewView),
+      reviewsReceived: received.map(toReviewView),
+      reviewReports: reports.map((r) => ({
+        reviewId: r.review_id,
+        reason: r.reason,
+        at: r.created_at.toISOString(),
+      })),
+      idVerifiedAt: me?.id_verified_at?.toISOString() ?? null,
     };
   }
 
@@ -465,7 +499,7 @@ export class BookingsService {
    * Bookings has processed the deletion, the account may not write anymore.
    */
   private async assertActive(tx: EntityManager, user: AuthUser): Promise<void> {
-    if ((await findUser(tx, user.userId))?.deleted_at) {
+    if (isGone(await findUser(tx, user.userId))) {
       throw unauthenticated();
     }
   }

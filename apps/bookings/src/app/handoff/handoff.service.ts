@@ -23,7 +23,7 @@ import {
 import type { BookingsConfig } from '../config';
 import { ExpiryQueue } from '../expiry/expiry-queue';
 import { ChatPublisher, ChatPushes } from '../messaging/chat-publisher';
-import { findUser } from '../read-models/users.repository';
+import { findUser, isGone } from '../read-models/users.repository';
 import { BookingsError } from '../rpc/rpc-errors';
 import type {
   HandoffAnswerDto,
@@ -289,7 +289,7 @@ export class HandoffService {
 
   /** An erased account may not act anymore (tokens outlive it by ≤15 min). */
   private async assertActive(tx: EntityManager, user: AuthUser): Promise<void> {
-    if ((await findUser(tx, user.userId))?.deleted_at) {
+    if (isGone(await findUser(tx, user.userId))) {
       throw new BookingsError('UNAUTHENTICATED', 'Authentication required');
     }
   }

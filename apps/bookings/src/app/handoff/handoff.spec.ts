@@ -216,6 +216,7 @@ describe('Handoff (integration)', () => {
         'booking.picked_up.v1',
         'booking.returned.v1',
         'booking.completed.v1',
+        'review.invited.v1:1',
       ]);
     });
 
@@ -235,6 +236,7 @@ describe('Handoff (integration)', () => {
         'booking.picked_up.v1',
         'booking.returned.v1',
         'booking.completed.v1',
+        'review.invited.v1:1',
       ]);
     });
 

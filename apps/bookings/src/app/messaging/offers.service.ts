@@ -1,3 +1,4 @@
+import { needsIdCheck } from '../bookings/id-check';
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { DataSource, EntityManager } from 'typeorm';
@@ -36,6 +37,8 @@ import {
   canBePaid,
   findUser,
   lockUserBookings,
+  isGone,
+  isIdVerified,
 } from '../read-models/users.repository';
 import { ChatPublisher, ChatPushes } from './chat-publisher';
 import { MessagingError } from './messaging-errors';
@@ -241,7 +244,7 @@ export class OffersService {
         // The renter's lock first (like requests), then the item's (like accepts).
         await lockUserBookings(tx, user.userId);
         const renter = await findUser(tx, user.userId);
-        if (renter?.deleted_at) {
+        if (isGone(renter)) {
           throw new MessagingError(
             'UNAUTHENTICATED',
             'Authentication required',
@@ -280,10 +283,21 @@ export class OffersService {
         }
         const item = await findItem(tx, offer.item_id, { share: true });
         const lender = await findUser(tx, offer.lender_id);
-        if (!item || item.status === 'DELETED' || lender?.deleted_at) {
+        if (
+          !item ||
+          item.status === 'DELETED' ||
+          item.status === 'REMOVED' ||
+          isGone(lender)
+        ) {
           throw new MessagingError(
             'ITEM_UNAVAILABLE',
             "This item can't be booked anymore",
+          );
+        }
+        if (needsIdCheck(item.deposit_cents) && !isIdVerified(renter)) {
+          throw new MessagingError(
+            'ID_VERIFICATION_REQUIRED',
+            'Verify your ID to book items with a deposit this high',
           );
         }
         const period = checkPeriod(
@@ -366,7 +380,7 @@ export class OffersService {
   }
 
   private async assertActive(tx: EntityManager, user: AuthUser): Promise<void> {
-    if ((await findUser(tx, user.userId))?.deleted_at) {
+    if (isGone(await findUser(tx, user.userId))) {
       throw new MessagingError('UNAUTHENTICATED', 'Authentication required');
     }
   }

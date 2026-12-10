@@ -21,6 +21,85 @@ export interface UserRow {
   /** Payments can pay them (`payment.account_ready`, ADR-0019). */
   payouts_ready: boolean;
   payouts_changed_at: Date | null;
+  /** Stripe Identity checked their ID (`user.verified`, ADR-0032). */
+  id_verified_at: Date | null;
+  /** From `user.suspended` / `.unsuspended` (ADR-0031); see `isSuspended`. */
+  suspended: boolean;
+  suspended_until: Date | null;
+  suspension_changed_at: Date | null;
+}
+
+/** Suspended now: flagged, and not past the suspension's end. */
+export function isSuspended(
+  user: Pick<UserRow, 'suspended' | 'suspended_until'> | null,
+  now = new Date(),
+): boolean {
+  return Boolean(
+    user?.suspended &&
+    (!user.suspended_until || user.suspended_until.getTime() > now.getTime()),
+  );
+}
+
+/**
+ * Whether the person counts as ID-verified (ADR-0032, V1): Stripe Identity
+ * checked them, or Stripe verified them when they set up payouts.
+ */
+export function isIdVerified(
+  user: Pick<UserRow, 'id_verified_at' | 'payouts_ready'> | null,
+): boolean {
+  return Boolean(user?.id_verified_at || user?.payouts_ready);
+}
+
+/**
+ * An account that may not act or be dealt with: erased, or suspended
+ * (ADR-0031). Their tokens outlive either by up to 15 minutes.
+ */
+export function isGone(
+  user: Pick<UserRow, 'deleted_at' | 'suspended' | 'suspended_until'> | null,
+  now = new Date(),
+): boolean {
+  return Boolean(user?.deleted_at) || isSuspended(user, now);
+}
+
+/** From `user.verified`. The first one counts; ignored once deleted. */
+export async function saveIdVerified(
+  tx: EntityManager,
+  userId: string,
+  occurredAt: string,
+): Promise<void> {
+  await tx.query(
+    `INSERT INTO users (user_id, id_verified_at)
+     VALUES ($1, $2)
+     ON CONFLICT (user_id) DO UPDATE
+       SET id_verified_at = EXCLUDED.id_verified_at
+       WHERE users.deleted_at IS NULL AND users.id_verified_at IS NULL`,
+    [userId, occurredAt],
+  );
+}
+
+/**
+ * From `user.suspended` (with its end, null for none) or `.unsuspended`.
+ * The newest event wins; ignored once deleted.
+ */
+export async function saveSuspension(
+  tx: EntityManager,
+  userId: string,
+  suspended: boolean,
+  until: string | null,
+  occurredAt: string,
+): Promise<void> {
+  await tx.query(
+    `INSERT INTO users (user_id, suspended, suspended_until, suspension_changed_at)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (user_id) DO UPDATE
+       SET suspended = EXCLUDED.suspended,
+           suspended_until = EXCLUDED.suspended_until,
+           suspension_changed_at = EXCLUDED.suspension_changed_at
+       WHERE users.deleted_at IS NULL
+         AND (users.suspension_changed_at IS NULL
+              OR users.suspension_changed_at < EXCLUDED.suspension_changed_at)`,
+    [userId, suspended, until, occurredAt],
+  );
 }
 
 /**
@@ -111,6 +190,7 @@ export async function markUserDeleted(
            photo = NULL,
            name_updated_at = NULL,
            email_verified_at = NULL,
+           id_verified_at = NULL,
            payouts_ready = false,
            deleted_at = COALESCE(users.deleted_at, now())`,
     [userId],
