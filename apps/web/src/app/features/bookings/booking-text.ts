@@ -25,6 +25,9 @@ export const BOOKING_ERROR_CODES = [
   'NOT_COUNTERPARTY',
   'HANDOFF_UNAVAILABLE',
   'CLAIM_EXISTS',
+  // Reviews (ADR-0030) and the ID check for high deposits (ADR-0032).
+  'REVIEW_UNAVAILABLE',
+  'ID_VERIFICATION_REQUIRED',
   // Generic codes that need booking words here.
   'NOT_FOUND',
   'INVALID_STATE',

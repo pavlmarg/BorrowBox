@@ -23,6 +23,8 @@ export const KNOWN_ERROR_CODES = [
   'PHOTO_LIMIT_REACHED',
   'EMAIL_NOT_VERIFIED',
   'FORBIDDEN',
+  // A suspended account signing in (ADR-0031).
+  'ACCOUNT_SUSPENDED',
   'PAYLOAD_TOO_LARGE',
   'RATE_LIMITED',
   'SERVICE_UNAVAILABLE',

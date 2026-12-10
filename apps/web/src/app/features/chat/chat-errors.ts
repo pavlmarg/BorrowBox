@@ -17,6 +17,8 @@ const CHAT_CODES = [
   'SLOT_TAKEN',
   'INVALID_PERIOD',
   'RATE_LIMITED',
+  // Booking an offer with a high deposit (ADR-0032).
+  'ID_VERIFICATION_REQUIRED',
 ] as const;
 
 export interface ChatError {

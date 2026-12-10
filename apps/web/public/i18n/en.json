@@ -19,7 +19,8 @@
     "login": "Sign in",
     "register": "Create account",
     "account": "Account",
-    "registerShort": "Sign up"
+    "registerShort": "Sign up",
+    "admin": "Admin"
   },
   "languages": {
     "el": "Ελληνικά",
@@ -169,7 +170,8 @@
     "UNKNOWN": "That didn’t work. Please try again.",
     "TOKEN_INVALID": "This link doesn’t work any more.",
     "TOKEN_EXPIRED": "This link has expired.",
-    "PASSWORD_NOT_SET": "Your account has no password yet: you sign in with Google."
+    "PASSWORD_NOT_SET": "Your account has no password yet: you sign in with Google.",
+    "ACCOUNT_SUSPENDED": "This account is suspended. We emailed you the reasons; reply to that email if you think it’s a mistake."
   },
   "catalog": {
     "categories": {
@@ -320,7 +322,23 @@
     "requestToBorrow": "Request to borrow",
     "requestsSoon": "Borrowing requests open soon.",
     "moreFrom": "More from {{name}}",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "report": {
+      "button": "Report this listing",
+      "title": "Report this listing",
+      "intro": "What’s wrong with it? The BorrowBox team will look at it; the lender isn’t told who reported it.",
+      "reasons": {
+        "PROHIBITED": "Not allowed on BorrowBox",
+        "SCAM": "Scam or fraud",
+        "MISLEADING": "Misleading or wrong",
+        "OFFENSIVE": "Offensive",
+        "OTHER": "Something else"
+      },
+      "details": "Anything we should know? (optional)",
+      "noContacts": "Please leave out phone numbers, emails and links.",
+      "done": "Thanks, the listing was reported.",
+      "own": "You can’t report your own listing."
+    }
   },
   "listing": {
     "backToItems": "My items",
@@ -645,7 +663,9 @@
         "tooShort": "That is shorter than this item’s shortest booking.",
         "tooLong": "That is longer than this item’s longest booking.",
         "taken": "Someone has already booked part of that time."
-      }
+      },
+      "toIdCheck": "Verify your ID",
+      "idCheckNeeded": "This item’s deposit is €150 or more: renting it needs a verified ID (or payouts set up)."
     },
     "errors": {
       "SLOT_TAKEN": "Someone has just booked part of that time. Please pick another.",
@@ -660,7 +680,9 @@
       "EMAIL_NOT_VERIFIED": "Confirm your email address first, with the link we sent you. You can send a new link from Settings.",
       "NOT_COUNTERPARTY": "Only the other person on this booking can scan this code.",
       "HANDOFF_UNAVAILABLE": "Handoffs can’t be checked right now. Try again in a moment.",
-      "CLAIM_EXISTS": "A damage report already exists for this booking."
+      "CLAIM_EXISTS": "A damage report already exists for this booking.",
+      "REVIEW_UNAVAILABLE": "That review can’t be written or changed any more.",
+      "ID_VERIFICATION_REQUIRED": "This item’s deposit is €150 or more, so you need to verify your ID first."
     },
     "bookAgain": "Book again",
     "list": {
@@ -917,7 +939,8 @@
       "ITEM_UNAVAILABLE": "This item isn’t available right now.",
       "SLOT_TAKEN": "Someone has already booked that time.",
       "INVALID_PERIOD": "This period doesn’t fit the item’s rental limits or rates (an item rented by the day takes whole days).",
-      "RATE_LIMITED": "You’re sending too fast. Please wait a minute and try again."
+      "RATE_LIMITED": "You’re sending too fast. Please wait a minute and try again.",
+      "ID_VERIFICATION_REQUIRED": "This offer’s deposit is €150 or more: verify your ID in Settings first."
     }
   },
   "offers": {
@@ -1215,6 +1238,299 @@
         "title": "Withdraw the report?",
         "message": "The whole deposit goes back to {{name}} and the booking completes. You can’t report damage again.",
         "confirm": "Withdraw"
+      }
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "yours": "Your review",
+    "ask": {
+      "RENTER": "How was renting from {{name}}? You can review until {{until}}. Neither of you sees the other’s review until both have written one or that time passes.",
+      "LENDER": "How was lending to {{name}}? You can review until {{until}}. Neither of you sees the other’s review until both have written one or that time passes."
+    },
+    "ratingLabel": "Your rating",
+    "starsN": "{{n}} out of 5",
+    "textLabel": "A few words (optional)",
+    "text": {
+      "TOO_LONG": "That’s too long.",
+      "CONTACT_DETAILS": "Please leave out phone numbers, emails and links."
+    },
+    "finalHint": "Reviews can’t be changed once sent.",
+    "send": "Send review",
+    "windowClosed": "The time to review this booking has passed.",
+    "theirs": "{{name}}’s review of you",
+    "theirsHidden": "{{name}} has reviewed you. You’ll see it once you’ve written yours or the review time is over.",
+    "formerMember": "Former member",
+    "as": {
+      "RENTER": "Rented",
+      "LENDER": "Lent"
+    },
+    "hadClaim": "This rental had a damage claim",
+    "hiddenUntilBoth": "Only you see this until the other person writes theirs or the review time is over.",
+    "replyTitle": "Reply",
+    "replyLabel": "Your public reply (once)",
+    "sendReply": "Send reply",
+    "cancel": "Cancel",
+    "reply": "Reply",
+    "reportButton": "Report",
+    "report": {
+      "title": "Report this review",
+      "intro": "Why are you reporting it? The BorrowBox team will look at it; the writer isn’t told who reported it.",
+      "done": "Thanks, the review was reported."
+    },
+    "stars": {
+      "rating": "{{rating}} out of 5",
+      "summary": "{{rating}} out of 5, {{count}} reviews"
+    },
+    "signals": {
+      "label": "What helps you decide",
+      "noReviews": "No reviews yet",
+      "rentals": "Completed rentals: {{count}}",
+      "email": "Email verified",
+      "id": "ID verified"
+    },
+    "listTitle": "Reviews",
+    "loading": "Loading reviews…",
+    "loadFailed": "Reviews couldn’t be loaded.",
+    "none": "No reviews yet.",
+    "more": "More reviews"
+  },
+  "idCheck": {
+    "title": "ID verification",
+    "description": "Needed to rent items with a deposit of €150 or more. Stripe checks an ID document and a selfie; it takes a few minutes.",
+    "verified": "Your ID is verified.",
+    "pending": "Your check is being processed. This page updates when you come back to it.",
+    "requiresInput": "Stripe couldn’t verify your ID. You can try again.",
+    "verifyEmailFirst": "Verify your email first.",
+    "start": "Verify my ID",
+    "again": "Start again",
+    "privacy": "Stripe keeps your document and photos; BorrowBox only stores whether the check passed and when.",
+    "unavailable": "ID checks aren’t available right now. Please try again later."
+  },
+  "admin": {
+    "title": "Admin",
+    "intro": "Decisions here affect people and money. Each one needs a note, which is kept and, where someone is affected, emailed to them.",
+    "sections": "Admin sections",
+    "nav": {
+      "overview": "Overview",
+      "cases": "Cases",
+      "reports": "Reports",
+      "people": "People"
+    },
+    "reauth": {
+      "message": "For safety, admin actions need a sign-in from the last 30 minutes.",
+      "button": "Sign in again"
+    },
+    "loading": "Loading…",
+    "decided": "Done. The people involved are emailed.",
+    "counts": {
+      "inReview": "Handoffs under review",
+      "disputes": "Disputed claims",
+      "messageReports": "Reported messages",
+      "reviewReports": "Reported reviews",
+      "itemReports": "Reported listings"
+    },
+    "cases": {
+      "none": "Nothing waiting here.",
+      "people": "{{renter}} renting from {{lender}}"
+    },
+    "reviewReason": {
+      "PICKUP_UNCONFIRMED": "Pickup not confirmed",
+      "RETURN_UNCONFIRMED": "Return not confirmed"
+    },
+    "case": {
+      "back": "Cases",
+      "renter": "Renter",
+      "lender": "Lender",
+      "period": "Period",
+      "rent": "Rent",
+      "deposit": "Deposit",
+      "answers": "“Did it happen?” answers",
+      "noAnswers": "Nobody answered.",
+      "phase": "Handoff",
+      "handoffs": "Recorded handoffs",
+      "noHandoffs": "None recorded.",
+      "claim": "Damage claim",
+      "claimed": "{{amount}} claimed · {{status}}",
+      "renterReply": "The renter’s reply",
+      "photos": "Condition photos",
+      "noPhotos": "No photos.",
+      "photoAlt": "Photo by the {{who}}, {{phase}}",
+      "nothingToDecide": "Nothing to decide on this booking now."
+    },
+    "phase": {
+      "PICKUP": "Pickup",
+      "RETURN": "Return"
+    },
+    "answer": {
+      "YES": "Yes",
+      "NO": "No",
+      "NONE": "No answer"
+    },
+    "method": {
+      "QR": "QR scan",
+      "CODE": "Typed code",
+      "CONFIRMED": "Both confirmed",
+      "ADMIN": "Admin decision",
+      "RETURN_SCAN": "Return scan"
+    },
+    "claimStatus": {
+      "OPEN": "waiting for the renter",
+      "DISAGREED": "renter disagrees",
+      "AGREED": "renter agreed",
+      "WITHDRAWN": "withdrawn",
+      "DECIDED": "decided"
+    },
+    "side": {
+      "RENTER": "renter",
+      "LENDER": "lender"
+    },
+    "decide": {
+      "PICKED_UP": {
+        "button": "It was picked up",
+        "title": "Mark as picked up?",
+        "message": "The booking continues as picked up; the return is next.",
+        "confirm": "Mark picked up"
+      },
+      "NO_HANDOFF": {
+        "button": "It didn’t happen",
+        "title": "Mark as not picked up?",
+        "message": "The booking expires and the renter gets everything back.",
+        "confirm": "Expire and refund"
+      },
+      "RETURNED": {
+        "button": "It was returned",
+        "title": "Mark as returned?",
+        "message": "The 48-hour claim window opens; the lender can still report damage.",
+        "confirm": "Mark returned"
+      },
+      "dispute": {
+        "button": "Decide the claim",
+        "title": "Decide the damage claim",
+        "message": "The lender claimed {{amount}}. Choose how much of the deposit goes to them; the rest goes back to the renter.",
+        "confirm": "Decide"
+      }
+    },
+    "errors": {
+      "REAUTHENTICATION_REQUIRED": "Please sign in again to continue.",
+      "FORBIDDEN": "Only admins can do that.",
+      "NOT_FOUND": "That no longer exists.",
+      "INVALID_STATE": "This changed in the meantime; the page now shows how it stands.",
+      "VALIDATION_FAILED": "Please check the note and the other fields."
+    },
+    "decision": {
+      "award": "To the lender (€)",
+      "awardHint": "From 0 to {{max}}.",
+      "reason": "Reason",
+      "until": "Until (optional)",
+      "untilHint": "Ends at the start of that day. Leave empty to suspend until lifted.",
+      "note": "Your reasons",
+      "noteHint": "At least {{min}} characters. The person affected is emailed this.",
+      "cancel": "Cancel"
+    },
+    "suspension": {
+      "reasons": {
+        "FRAUD": "Fraud",
+        "ABUSE": "Abusive behaviour",
+        "SPAM": "Spam",
+        "PROHIBITED_ITEMS": "Prohibited items",
+        "OTHER": "Other"
+      }
+    },
+    "itemStatus": {
+      "DRAFT": "draft",
+      "ACTIVE": "published",
+      "PAUSED": "paused",
+      "DELETED": "deleted",
+      "REMOVED": "removed"
+    },
+    "reports": {
+      "messages": "Reported messages",
+      "reviews": "Reported reviews",
+      "items": "Reported listings",
+      "removed": "Removed listings",
+      "noText": "(text erased or removed)",
+      "dismiss": "Dismiss reports",
+      "removeMessage": "Remove message",
+      "removeReview": "Remove review",
+      "removeItem": "Remove listing",
+      "reviewedPerson": "reviewed person",
+      "none": "No open reports.",
+      "noneRemoved": "No removed listings.",
+      "restore": "Restore"
+    },
+    "reportDecision": {
+      "messages": {
+        "DISMISS": {
+          "title": "Dismiss these reports?",
+          "message": "The message stays as it is.",
+          "confirm": "Dismiss"
+        },
+        "REMOVE": {
+          "title": "Remove this message?",
+          "message": "Its text is taken out of the conversation and the sender is emailed your reasons.",
+          "confirm": "Remove"
+        }
+      },
+      "reviews": {
+        "DISMISS": {
+          "title": "Dismiss these reports?",
+          "message": "The review stays as it is.",
+          "confirm": "Dismiss"
+        },
+        "REMOVE": {
+          "title": "Remove this review?",
+          "message": "It disappears from the profile, the stars are recounted and the writer is emailed your reasons.",
+          "confirm": "Remove"
+        }
+      },
+      "items": {
+        "DISMISS": {
+          "title": "Dismiss these reports?",
+          "message": "The listing stays as it is.",
+          "confirm": "Dismiss"
+        },
+        "REMOVE": {
+          "title": "Remove this listing?",
+          "message": "It’s hidden and frozen, its bookings not yet started are cancelled and refunded, and the lender is emailed your reasons.",
+          "confirm": "Remove"
+        }
+      },
+      "restore": {
+        "title": "Restore this listing?",
+        "message": "It comes back paused, for the lender to publish again. Cancelled bookings stay cancelled.",
+        "confirm": "Restore"
+      }
+    },
+    "people": {
+      "find": "Find someone by email or account id",
+      "placeholder": "name@example.com or an id",
+      "search": "Find",
+      "notFound": "No account matches that.",
+      "admin": "Admin",
+      "email": "Email",
+      "since": "Member since",
+      "verified": "Verified",
+      "reportsAgainst": "Reported by others",
+      "reportCounts": "Messages: {{messages}} · Reviews: {{reviews}}",
+      "profile": "Open their public profile",
+      "deleted": "This account was deleted.",
+      "suspended": "Suspended:",
+      "until": "until {{date}}",
+      "untilLifted": "until lifted",
+      "unsuspend": "Lift suspension",
+      "suspend": "Suspend account",
+      "bookings": "Recent bookings",
+      "noBookings": "No bookings.",
+      "suspendDialog": {
+        "title": "Suspend this account?",
+        "message": "They’re signed out everywhere and can’t sign in; their listings are hidden and their bookings not yet started are cancelled. Rentals under way finish.",
+        "confirm": "Suspend"
+      },
+      "unsuspendDialog": {
+        "title": "Lift the suspension?",
+        "message": "They can sign in again and their listings show again.",
+        "confirm": "Lift"
       }
     }
   }

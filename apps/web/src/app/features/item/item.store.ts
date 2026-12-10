@@ -6,18 +6,33 @@ import {
   withProps,
   withState,
 } from '@ngrx/signals';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Api } from '../../api/api';
 import {
+  itemReportsControllerReport,
   publicItemsControllerGet,
   publicItemsControllerSimilar,
   usersControllerItems,
 } from '../../api/functions';
 import type {
+  ApiErrorResponse,
   LenderItemResponse,
   PublicItemDetailResponse,
   PublicItemSummaryResponse,
+  ReportItemBody,
 } from '../../api/models';
-import { errorCode, type KnownErrorCode } from '../../core/api-errors';
+import {
+  apiErrorBody,
+  errorCode,
+  type KnownErrorCode,
+} from '../../core/api-errors';
+
+function isOwnItem(err: unknown): boolean {
+  return (
+    err instanceof HttpErrorResponse &&
+    (apiErrorBody(err) as Partial<ApiErrorResponse> | null)?.code === 'OWN_ITEM'
+  );
+}
 
 interface ItemState {
   item: PublicItemDetailResponse | null;
@@ -78,6 +93,19 @@ export const ItemStore = signalStore(
         });
       } catch {
         // A bonus: the page is complete without it.
+      }
+    },
+
+    /** Reports the listing to the BorrowBox team (ADR-0031). */
+    async report(
+      itemId: string,
+      body: ReportItemBody,
+    ): Promise<KnownErrorCode | 'OWN_ITEM' | null> {
+      try {
+        await store._api.invoke(itemReportsControllerReport, { itemId, body });
+        return null;
+      } catch (err) {
+        return isOwnItem(err) ? 'OWN_ITEM' : errorCode(err);
       }
     },
   })),

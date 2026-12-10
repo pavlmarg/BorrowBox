@@ -75,6 +75,7 @@ describe('SettingsPage', () => {
       'password',
       'appearance',
       'payouts',
+      'verification',
       'data',
       'delete',
     ]);

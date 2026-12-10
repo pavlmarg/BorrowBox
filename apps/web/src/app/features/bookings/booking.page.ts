@@ -36,6 +36,7 @@ import {
 import { BookingStore, type BookingAction } from './booking.store';
 import { ClaimCard } from '../handoff/claim-card';
 import { ClaimStore } from '../handoff/claim.store';
+import { ReviewCard } from '../reviews/review-card';
 import { ConditionPhotosCard } from '../handoff/condition-photos-card';
 import { ConditionPhotosStore } from '../handoff/condition-photos.store';
 import { HandoffCard } from '../handoff/handoff-card';
@@ -76,6 +77,7 @@ export function cancelPolicy(
     HandoffCard,
     ClaimCard,
     ConditionPhotosCard,
+    ReviewCard,
   ],
   providers: [BookingStore, ConditionPhotosStore, ClaimStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -201,6 +203,7 @@ export function cancelPolicy(
               (answer)="answerHandoff($event)"
             />
             <bb-claim-card [booking]="b" [now]="now()" (changed)="refresh()" />
+            <bb-review-card [booking]="b" />
             <bb-condition-photos-card [booking]="b" />
 
             <section class="section">

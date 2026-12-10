@@ -1,13 +1,23 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatRadioModule } from '@angular/material/radio';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { REPORT_REASONS } from '@borrowbox/contracts';
 import type { ReportReason } from '../../api/models';
 
-/** Asks why a message is reported; closes with the reason, or undefined. */
+/** What is reported: a chat message (default) or a review (ADR-0030). */
+export interface ReportDialogData {
+  kind: 'message' | 'review';
+}
+
+/** Asks why a message or review is reported; closes with the reason, or undefined. */
 @Component({
   selector: 'bb-report-dialog',
   imports: [
@@ -21,10 +31,16 @@ import type { ReportReason } from '../../api/models';
   template: `
     <ng-container *transloco="let t">
       <h2 mat-dialog-title id="bb-report-title">
-        {{ t('chat.report.title') }}
+        {{
+          t(kind === 'review' ? 'reviews.report.title' : 'chat.report.title')
+        }}
       </h2>
       <mat-dialog-content>
-        <p class="muted">{{ t('chat.report.intro') }}</p>
+        <p class="muted">
+          {{
+            t(kind === 'review' ? 'reviews.report.intro' : 'chat.report.intro')
+          }}
+        </p>
         <mat-radio-group
           class="reasons"
           aria-labelledby="bb-report-title"
@@ -65,6 +81,9 @@ import type { ReportReason } from '../../api/models';
   `,
 })
 export class ReportDialog {
+  protected readonly kind =
+    inject<ReportDialogData | null>(MAT_DIALOG_DATA, { optional: true })
+      ?.kind ?? 'message';
   protected readonly reasons = REPORT_REASONS;
   protected readonly reason = signal<ReportReason | null>(null);
 }

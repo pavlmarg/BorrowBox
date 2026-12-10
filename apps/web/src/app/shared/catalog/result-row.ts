@@ -11,6 +11,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { PublicItemSummaryResponse } from '../../api/models';
 import { AuthStore } from '../../core/auth/auth.store';
 import { NavIcon } from '../../core/layout/nav-icon';
+import { Stars } from '../stars/stars';
 import { Avatar } from '../avatar/avatar';
 import { EurPipe } from '../format/eur.pipe';
 import { cardRate } from '../format/pricing';
@@ -25,7 +26,7 @@ import { categoryColor } from './category-colors';
  */
 @Component({
   selector: 'bb-result-row',
-  imports: [RouterLink, TranslocoDirective, EurPipe, NavIcon, Avatar],
+  imports: [RouterLink, TranslocoDirective, EurPipe, NavIcon, Avatar, Stars],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -96,11 +97,22 @@ import { categoryColor } from './category-colors';
           <span class="poster-name">{{
             isMine() ? t('catalog.postedByYou') : item().lender.displayName
           }}</span>
+          @if (item().lender.ratingAverage; as rating) {
+            <bb-stars
+              class="poster-stars"
+              [rating]="rating"
+              [count]="item().lender.ratingCount"
+            />
+          }
         </span>
       </a>
     </div>
   `,
   styles: `
+    .poster-stars {
+      --bb-star-size: 12px;
+      font: var(--mat-sys-body-small);
+    }
     :host {
       border-bottom: 1px solid rgb(var(--bb-line-rgb) / 0.08);
       display: block;
