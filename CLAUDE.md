@@ -29,7 +29,7 @@ ADRs — read the relevant one before touching that area:
 
 ## Current phase
 
-**Phase 6 – Trust & Social** (update this line as phases complete; see roadmap in `README.md`): reviews, trust score, ID verification, and the admin area (deciding damage claims, reported messages and listings, suspensions). Phases 3–5 are done, backend and PWA. Earlier phases' follow-ups are listed in the roadmap.
+**Phase 7 – Hardening** (update this line as phases complete; see roadmap in `README.md`): the observability stack, e2e tests (Playwright, golden path in Stripe test mode) and the VPS deployment, plus the follow-ups marked "(Phase 7)" in the roadmap and ARCHITECTURE §10. Phases 3–6 are done, backend and PWA.
 
 - Only build what the current phase needs. If a task seems to require a later-phase feature, stop and ask.
 - Messaging and Reviews start as modules inside `apps/bookings` until their event contracts settle.
