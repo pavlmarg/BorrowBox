@@ -11357,7 +11357,7 @@
           },
           "method": {
             "type": "string",
-            "description": "QR, CODE, ANSWERS or ADMIN"
+            "description": "QR, CODE, CONFIRMED (both answered), ADMIN or RETURN_SCAN"
           },
           "at": {
             "type": "string",

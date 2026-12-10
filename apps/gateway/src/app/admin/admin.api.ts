@@ -163,7 +163,10 @@ export class AdminHandoffAnswersResponse {
 export class AdminHandoffRecordResponse {
   @ApiProperty({ enum: HANDOFF_PHASES, enumName: 'HandoffPhase' })
   phase!: HandoffPhase;
-  @ApiProperty({ description: 'QR, CODE, ANSWERS or ADMIN' }) method!: string;
+  @ApiProperty({
+    description: 'QR, CODE, CONFIRMED (both answered), ADMIN or RETURN_SCAN',
+  })
+  method!: string;
   @ApiProperty({ format: 'date-time' }) at!: string;
 }
 

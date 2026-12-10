@@ -6,7 +6,7 @@ export interface AdminHandoffRecordResponse {
   at: string;
 
   /**
-   * QR, CODE, ANSWERS or ADMIN
+   * QR, CODE, CONFIRMED (both answered), ADMIN or RETURN_SCAN
    */
   method: string;
   phase: HandoffPhase;
