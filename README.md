@@ -77,7 +77,7 @@ The backend runs as event-driven microservices behind a single API gateway. Serv
     *   ~~Until Phase 6's admin area, contested claims are decided with a development command, and handoffs under review wait for a return scan.~~ Phase 6's admin area decides both (ADR-0031).
     *   The `messaging` test "rejects publish after publishTimeoutMs" can fail under a full parallel run and passes alone; make it less timing-sensitive (Phase 7).
 *   [ ] **Phase 6 – Trust & Social:** reviews and trust signals ([ADR-0030](docs/adr/0030-reviews-and-trust.md)), the admin area: handoffs under review, damage claims, reported messages, reviews and listings, suspensions ([ADR-0031](docs/adr/0031-admin-area.md)), and ID verification for high deposits ([ADR-0032](docs/adr/0032-id-verification.md))
-    *   Backend done; the PWA's admin area, reviews, stars, reports and ID check next.
+    *   Backend and PWA built on `phase-6/trust-social`: reviews and stars, reporting listings and reviews, the ID check in Settings, and the admin area at `/admin`.
 *   [ ] **Phase 7 – Hardening:** observability stack, e2e tests, VPS deployment
 
 ## 🚀 Getting Started
