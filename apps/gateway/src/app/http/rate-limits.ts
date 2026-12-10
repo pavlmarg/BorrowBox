@@ -49,3 +49,6 @@ export const MessageRateLimit = () =>
 /** Starting conversations: per user per day (ADR-0017). */
 export const NewConversationRateLimit = () =>
   UserRateLimit('conversations', NEW_CONVERSATIONS_PER_DAY, DAY);
+
+/** Reports of listings and reviews: per user per hour (ADR-0031). */
+export const ReportRateLimit = () => UserRateLimit('reports', 20, HOUR);

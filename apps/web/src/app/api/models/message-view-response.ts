@@ -17,12 +17,17 @@ export interface MessageViewResponse {
   mine: boolean;
   offer: (OfferViewResponse & {
 }) | null;
+
+  /**
+   * An admin removed its text (ADR-0031)
+   */
+  removed: boolean;
   senderId: string | null;
   sentAt: string;
   systemCode: SystemMessageCode | null;
 
   /**
-   * TEXT only; contact details masked until a booking goes ahead; null once deleted
+   * TEXT only; contact details masked until a booking goes ahead; null once deleted or removed
    */
   text: string | null;
 }

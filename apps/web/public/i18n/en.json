@@ -785,6 +785,14 @@
         "RENTER": "Cancelled because an account was deleted.",
         "LENDER": "Cancelled because an account was deleted."
       },
+      "CANCELLED_ITEM_REMOVED": {
+        "RENTER": "Cancelled because BorrowBox removed the listing.",
+        "LENDER": "Cancelled because BorrowBox removed your listing."
+      },
+      "CANCELLED_ACCOUNT_SUSPENDED": {
+        "RENTER": "Cancelled because an account was suspended.",
+        "LENDER": "Cancelled because an account was suspended."
+      },
       "EXPIRED_NO_ANSWER": {
         "RENTER": "Expired: {{name}} didn’t answer in time.",
         "LENDER": "Expired: you didn’t answer in time."

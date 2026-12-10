@@ -3,6 +3,7 @@ import type { ClientProxy } from '@nestjs/microservices';
 import {
   GOOGLE_EXCHANGE_TIMEOUT_MS,
   IdentityRpc,
+  stripeCallTimeoutMs,
   type IdentityErrorCode,
   type IdentityRpcContract,
 } from '@borrowbox/contracts';
@@ -29,6 +30,13 @@ const STATUS: Record<IdentityErrorCode, HttpStatus> = {
   INVALID_STATE: HttpStatus.CONFLICT,
   // An unknown or erased account's public profile.
   NOT_FOUND: HttpStatus.NOT_FOUND,
+  // Suspended by an admin (ADR-0031): no sign-in until it ends.
+  ACCOUNT_SUSPENDED: HttpStatus.FORBIDDEN,
+  // Admin calls by someone who isn't one, or on another admin.
+  FORBIDDEN: HttpStatus.FORBIDDEN,
+  // ID verification (ADR-0032): Stripe didn't answer, or a forged webhook.
+  PROVIDER_UNAVAILABLE: HttpStatus.SERVICE_UNAVAILABLE,
+  INVALID_SIGNATURE: HttpStatus.BAD_REQUEST,
   INTERNAL: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 
@@ -51,6 +59,9 @@ export class IdentityClient extends ServiceClient<
       // always outlasts them.
       timeoutOverridesMs: {
         [IdentityRpc.googleExchange]: GOOGLE_EXCHANGE_TIMEOUT_MS,
+        // One Stripe Identity call each (ADR-0032).
+        [IdentityRpc.startIdVerification]: stripeCallTimeoutMs(1),
+        [IdentityRpc.receiveIdentityWebhook]: stripeCallTimeoutMs(1),
       },
     });
   }

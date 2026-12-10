@@ -173,10 +173,12 @@ export class MessageViewResponse {
     type: String,
     nullable: true,
     description:
-      'TEXT only; contact details masked until a booking goes ahead; null once deleted',
+      'TEXT only; contact details masked until a booking goes ahead; null once deleted or removed',
   })
   text!: string | null;
   @ApiProperty() deleted!: boolean;
+  @ApiProperty({ description: 'An admin removed its text (ADR-0031)' })
+  removed!: boolean;
   @ApiProperty({
     enum: SYSTEM_MESSAGE_CODES,
     enumName: 'SystemMessageCode',

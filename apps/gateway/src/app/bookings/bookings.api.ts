@@ -24,8 +24,12 @@ import {
   BOOKING_STATUSES,
   type BookingCloseReason,
   type BookingStatus,
+  type BookingReviewsView,
   type ListBookingsRequest,
   type RequestBookingRequest,
+  type ReviewView,
+  type TrustSignals,
+  type UserReviewsResponse as UserReviewsContract,
 } from '@borrowbox/contracts';
 import { ProfilePhotoUrlsResponse } from '../profile-photo.api';
 import { ItemPricingBody } from '../items/items.api';
@@ -277,6 +281,98 @@ export class BookingsProfileResponse {
   @ApiProperty({ format: 'date-time' }) updatedAt!: string;
 }
 
+// --- Reviews (ADR-0030) -------------------------------------------------------------
+
+export class ReviewResponse implements ReviewView {
+  @ApiProperty({ format: 'uuid' }) id!: string;
+  @ApiProperty({ format: 'uuid' }) bookingId!: string;
+  @ApiProperty({ format: 'uuid' }) itemId!: string;
+  @ApiProperty() itemTitle!: string;
+  @ApiProperty({
+    type: BookingPartyResponse,
+    description: 'The writer; displayName null once erased ("former member")',
+  })
+  author!: BookingPartyResponse;
+  @ApiProperty({ enum: ['RENTER', 'LENDER'], enumName: 'ReviewAuthorRole' })
+  authorRole!: 'RENTER' | 'LENDER';
+  @ApiProperty({ minimum: 1, maximum: 5 }) rating!: number;
+  @ApiProperty({ type: String, nullable: true }) text!: string | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The reviewed person’s public reply',
+  })
+  reply!: string | null;
+  @ApiProperty({ format: 'date-time', nullable: true, type: String })
+  repliedAt!: string | null;
+  @ApiProperty({
+    format: 'date-time',
+    nullable: true,
+    type: String,
+    description: 'Null while hidden: only its writer sees it then',
+  })
+  publishedAt!: string | null;
+  @ApiProperty({ description: 'The booking had a damage claim (ADR-0028)' })
+  hadClaim!: boolean;
+  @ApiProperty({ format: 'date-time' }) createdAt!: string;
+}
+
+export class BookingReviewsResponse implements BookingReviewsView {
+  @ApiProperty({ format: 'uuid' }) bookingId!: string;
+  @ApiProperty({ description: 'True while the caller may still write theirs' })
+  canReview!: boolean;
+  @ApiProperty({
+    format: 'date-time',
+    nullable: true,
+    type: String,
+    description: 'Until when reviews can be written; null if not completed',
+  })
+  reviewUntil!: string | null;
+  @ApiProperty({ type: ReviewResponse, nullable: true })
+  mine!: ReviewResponse | null;
+  @ApiProperty({
+    type: ReviewResponse,
+    nullable: true,
+    description: 'The other’s review about the caller, once public',
+  })
+  theirs!: ReviewResponse | null;
+  @ApiProperty({
+    description: 'Whether the other wrote theirs (never what, while hidden)',
+  })
+  otherReviewed!: boolean;
+}
+
+export class UserReviewsResponse implements UserReviewsContract {
+  @ApiProperty({ type: [ReviewResponse] }) reviews!: ReviewResponse[];
+  @ApiProperty({ type: String, nullable: true })
+  nextCursor!: string | null;
+}
+
+export class TrustSignalsResponse implements TrustSignals {
+  @ApiProperty({ format: 'uuid' }) userId!: string;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'One decimal; null without reviews',
+  })
+  ratingAverage!: number | null;
+  @ApiProperty() ratingCount!: number;
+  @ApiProperty({ description: 'Bookings completed, as renter or lender' })
+  completedRentals!: number;
+  @ApiProperty() emailVerified!: boolean;
+  @ApiProperty({
+    description:
+      'ID checked by Stripe Identity, or verified by Stripe for payouts (ADR-0032)',
+  })
+  idVerified!: boolean;
+}
+
+export class ReviewReportExportResponse {
+  @ApiProperty({ format: 'uuid' }) reviewId!: string;
+  @ApiProperty() reason!: string;
+  @ApiProperty({ format: 'date-time' }) at!: string;
+}
+
 export class BookingsDataExportResponse {
   @ApiProperty({ format: 'date-time' }) exportedAt!: string;
   @ApiProperty({ type: BookingsProfileResponse, nullable: true })
@@ -293,4 +389,17 @@ export class BookingsDataExportResponse {
   conditionPhotos!: ConditionPhotoExportResponse[];
   @ApiProperty({ type: [ClaimExportResponse] })
   claims!: ClaimExportResponse[];
+  @ApiProperty({ type: [ReviewResponse] })
+  reviewsWritten!: ReviewResponse[];
+  @ApiProperty({ type: [ReviewResponse] })
+  reviewsReceived!: ReviewResponse[];
+  @ApiProperty({ type: [ReviewReportExportResponse] })
+  reviewReports!: ReviewReportExportResponse[];
+  @ApiProperty({
+    format: 'date-time',
+    nullable: true,
+    type: String,
+    description: 'When Bookings learned the ID was verified (ADR-0032)',
+  })
+  idVerifiedAt!: string | null;
 }

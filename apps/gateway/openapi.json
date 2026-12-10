@@ -98,6 +98,16 @@
               }
             }
           },
+          "403": {
+            "description": "ACCOUNT_SUSPENDED (ADR-0031)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "RATE_LIMITED",
             "content": {
@@ -132,6 +142,16 @@
           },
           "401": {
             "description": "INVALID_REFRESH_TOKEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ACCOUNT_SUSPENDED (ADR-0031)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4904,6 +4924,1814 @@
         ]
       }
     },
+    "/api/bookings/{bookingId}/reviews": {
+      "get": {
+        "operationId": "ReviewsController_ofBooking",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingReviewsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reviewing one of my bookings: mine and theirs",
+        "tags": [
+          "reviews"
+        ]
+      },
+      "post": {
+        "description": "Once, within 14 days of completion; hidden until both reviewed or the window closes.",
+        "operationId": "ReviewsController_write",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteReviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingReviewsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVIEW_UNAVAILABLE (not completed, window closed, or done)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Review the other person of a completed booking",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/reviews/{reviewId}/reply": {
+      "post": {
+        "operationId": "ReviewsController_reply",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyToReviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVIEW_UNAVAILABLE (already replied)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reply publicly to a review about me, once",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/reviews/{reviewId}/report": {
+      "post": {
+        "operationId": "ReviewsController_report",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportReviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Reported (again: no change)"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report a public review to the BorrowBox team",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/users/{userId}/reviews": {
+      "get": {
+        "description": "Empty for unknown or deleted accounts.",
+        "operationId": "UserReviewsController_reviews",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The previous page's nextCursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserReviewsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Someone’s public reviews, newest first",
+        "tags": [
+          "people"
+        ]
+      }
+    },
+    "/api/users/{userId}/trust": {
+      "get": {
+        "description": "Stars, completed rentals, verified email and ID: signals, not a score (ADR-0030).",
+        "operationId": "UserReviewsController_trust",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustSignalsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (deleted account)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "What helps decide whether to trust someone",
+        "tags": [
+          "people"
+        ]
+      }
+    },
+    "/api/items/{itemId}/report": {
+      "post": {
+        "description": "Once per person; reporting again changes nothing.",
+        "operationId": "ItemReportsController_report",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportItemBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Reported"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "OWN_ITEM",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED (20 per hour)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Report a listing to the BorrowBox team",
+        "tags": [
+          "items"
+        ]
+      }
+    },
+    "/api/me/id-verification": {
+      "post": {
+        "description": "A new check replaces an unfinished one.",
+        "operationId": "IdVerificationController_start",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdVerificationStartResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE (already verified)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED (10 per minute)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "PROVIDER_UNAVAILABLE (Stripe), SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start (or restart) the ID check",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/admin/counts": {
+      "get": {
+        "operationId": "AdminController_counts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCountsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How much waits in each queue",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/cases": {
+      "get": {
+        "operationId": "AdminController_cases",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AdminCaseKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCasesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Handoffs under review, or disputes; oldest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/cases/{bookingId}": {
+      "get": {
+        "description": "Answers, handoffs, the claim and both sides’ photos. Logged.",
+        "operationId": "AdminController_case",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCaseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Everything needed to decide a case",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/cases/{bookingId}/handoff": {
+      "post": {
+        "description": "A pickup: PICKED_UP or NO_HANDOFF (expires, full refund). A return: RETURNED (the claim window opens).",
+        "operationId": "AdminController_decideHandoff",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideHandoffBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCaseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE (not under review any more)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decide a handoff nobody could confirm",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/cases/{bookingId}/dispute": {
+      "post": {
+        "description": "The award goes to the lender with the rent; the rest of the deposit goes back.",
+        "operationId": "AdminController_decideDispute",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideDisputeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCaseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE (not disputed any more)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Decide a damage claim",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/reports/messages": {
+      "get": {
+        "operationId": "AdminController_messageReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminMessageReportsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reported messages, unmasked (logged)",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/reports/messages/{messageId}": {
+      "post": {
+        "operationId": "AdminController_decideMessageReport",
+        "parameters": [
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideReportBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Decided"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE (no open reports)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dismiss the reports, or remove the message",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/reports/reviews": {
+      "get": {
+        "operationId": "AdminController_reviewReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReviewReportsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reported reviews",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/reports/reviews/{reviewId}": {
+      "post": {
+        "operationId": "AdminController_decideReviewReport",
+        "parameters": [
+          {
+            "name": "reviewId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideReportBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Decided"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE (no open reports)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dismiss the reports, or remove the review",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/reports/items": {
+      "get": {
+        "operationId": "AdminController_itemReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminItemReportsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reported listings",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/reports/items/{itemId}": {
+      "post": {
+        "description": "Removing hides it and cancels its bookings not yet started.",
+        "operationId": "AdminController_decideItemReport",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideReportBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Decided"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE (no open reports)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dismiss the reports, or remove the listing",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/items/removed": {
+      "get": {
+        "operationId": "AdminController_removedItems",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminRemovedItemsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listings an admin removed, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/items/{itemId}/restore": {
+      "post": {
+        "description": "It comes back PAUSED, for its lender to publish again.",
+        "operationId": "AdminController_restoreItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminNoteOnlyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Restored"
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "INVALID_STATE (not removed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restore a removed listing",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/users/find": {
+      "post": {
+        "description": "Their account, recent bookings and how often they were reported.",
+        "operationId": "AdminController_findUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindUserBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Look someone up by email or id",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/users/{userId}/suspend": {
+      "post": {
+        "description": "Signs them out and blocks sign-in until `until` or until lifted; hides their listings and cancels bookings not yet started.",
+        "operationId": "AdminController_suspend",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendUserBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suspend an account",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/users/{userId}/unsuspend": {
+      "post": {
+        "operationId": "AdminController_unsuspend",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminNoteOnlyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (not an admin), REAUTHENTICATION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lift a suspension",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "HealthController_get",
@@ -5041,6 +6869,24 @@
         ],
         "description": "A new photo being processed (PENDING) or rejected (FAILED); null when none is waiting"
       },
+      "UserRole": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "ADMIN"
+        ],
+        "description": "ADMIN opens the admin area (ADR-0031)"
+      },
+      "IdVerificationStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "PENDING",
+          "REQUIRES_INPUT",
+          "VERIFIED"
+        ],
+        "description": "The Stripe Identity check (ADR-0032)"
+      },
       "UserProfileResponse": {
         "type": "object",
         "properties": {
@@ -5098,6 +6944,22 @@
             "nullable": true,
             "description": "Public bio (ADR-0025); null for none"
           },
+          "role": {
+            "description": "ADMIN opens the admin area (ADR-0031)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              }
+            ]
+          },
+          "idVerification": {
+            "description": "The Stripe Identity check (ADR-0032)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IdVerificationStatus"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -5114,6 +6976,8 @@
           "photo",
           "photoUpload",
           "bio",
+          "role",
+          "idVerification",
           "createdAt"
         ]
       },
@@ -5402,6 +7266,75 @@
           "expiresAt"
         ]
       },
+      "ExportedIdVerification": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IdVerificationStatus"
+              }
+            ]
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "verifiedAt"
+        ]
+      },
+      "SuspensionReason": {
+        "type": "string",
+        "enum": [
+          "FRAUD",
+          "ABUSE",
+          "SPAM",
+          "PROHIBITED_ITEMS",
+          "OTHER"
+        ]
+      },
+      "ExportedSuspension": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuspensionReason"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "The statement of reasons the person was emailed"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null: until an admin lifts it"
+          },
+          "liftedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "reason",
+          "note",
+          "since",
+          "until",
+          "liftedAt"
+        ]
+      },
       "IdentityDataExportResponse": {
         "type": "object",
         "properties": {
@@ -5423,13 +7356,24 @@
             "items": {
               "$ref": "#/components/schemas/ExportedSession"
             }
+          },
+          "idVerification": {
+            "$ref": "#/components/schemas/ExportedIdVerification"
+          },
+          "suspensions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportedSuspension"
+            }
           }
         },
         "required": [
           "exportedAt",
           "user",
           "oauthIdentities",
-          "sessions"
+          "sessions",
+          "idVerification",
+          "suspensions"
         ]
       },
       "LenderProfileResponse": {
@@ -5470,7 +7414,8 @@
           "DRAFT",
           "ACTIVE",
           "PAUSED",
-          "DELETED"
+          "DELETED",
+          "REMOVED"
         ]
       },
       "ItemCategory": {
@@ -5707,6 +7652,32 @@
           "publishedAt"
         ]
       },
+      "ItemReportExportResponse": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "itemId",
+          "reason",
+          "details",
+          "at"
+        ]
+      },
       "CatalogDataExportResponse": {
         "type": "object",
         "properties": {
@@ -5734,13 +7705,21 @@
             "items": {
               "$ref": "#/components/schemas/OwnItemResponse"
             }
+          },
+          "itemReports": {
+            "description": "Listings the caller reported (ADR-0031)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemReportExportResponse"
+            }
           }
         },
         "required": [
           "exportedAt",
           "lenderProfile",
           "emailVerifiedAt",
-          "items"
+          "items",
+          "itemReports"
         ]
       },
       "BookingsProfileResponse": {
@@ -5892,6 +7871,8 @@
           "RENTER",
           "ITEM_DELETED",
           "ACCOUNT_DELETED",
+          "ITEM_REMOVED",
+          "ACCOUNT_SUSPENDED",
           "NO_ANSWER",
           "STARTED",
           "PAYMENT_TIMEOUT",
@@ -6302,6 +8283,117 @@
           "myText"
         ]
       },
+      "ReviewAuthorRole": {
+        "type": "string",
+        "enum": [
+          "RENTER",
+          "LENDER"
+        ]
+      },
+      "ReviewResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemTitle": {
+            "type": "string"
+          },
+          "author": {
+            "description": "The writer; displayName null once erased (\"former member\")",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingPartyResponse"
+              }
+            ]
+          },
+          "authorRole": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewAuthorRole"
+              }
+            ]
+          },
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "reply": {
+            "type": "string",
+            "nullable": true,
+            "description": "The reviewed person’s public reply"
+          },
+          "repliedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null while hidden: only its writer sees it then"
+          },
+          "hadClaim": {
+            "type": "boolean",
+            "description": "The booking had a damage claim (ADR-0028)"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "bookingId",
+          "itemId",
+          "itemTitle",
+          "author",
+          "authorRole",
+          "rating",
+          "text",
+          "reply",
+          "repliedAt",
+          "publishedAt",
+          "hadClaim",
+          "createdAt"
+        ]
+      },
+      "ReviewReportExportResponse": {
+        "type": "object",
+        "properties": {
+          "reviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "reviewId",
+          "reason",
+          "at"
+        ]
+      },
       "BookingsDataExportResponse": {
         "type": "object",
         "properties": {
@@ -6352,6 +8444,30 @@
             "items": {
               "$ref": "#/components/schemas/ClaimExportResponse"
             }
+          },
+          "reviewsWritten": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewResponse"
+            }
+          },
+          "reviewsReceived": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewResponse"
+            }
+          },
+          "reviewReports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewReportExportResponse"
+            }
+          },
+          "idVerifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When Bookings learned the ID was verified (ADR-0032)"
           }
         },
         "required": [
@@ -6362,7 +8478,11 @@
           "asLender",
           "handoffs",
           "conditionPhotos",
-          "claims"
+          "claims",
+          "reviewsWritten",
+          "reviewsReceived",
+          "reviewReports",
+          "idVerifiedAt"
         ]
       },
       "ExportedMessage": {
@@ -6636,7 +8756,13 @@
           "CLAIM_AGREED",
           "CLAIM_DISAGREED",
           "CLAIM_WITHDRAWN",
-          "CLAIM_DECIDED"
+          "CLAIM_DECIDED",
+          "REVIEW_INVITED",
+          "REVIEW_RECEIVED",
+          "HANDOFF_DECIDED",
+          "LISTING_REMOVED",
+          "MESSAGE_REMOVED",
+          "REVIEW_REMOVED"
         ]
       },
       "ExportedEmail": {
@@ -7219,12 +9345,22 @@
                 "$ref": "#/components/schemas/ProfilePhotoUrlsResponse"
               }
             ]
+          },
+          "ratingAverage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Their stars from reviews (ADR-0030): one decimal, or null"
+          },
+          "ratingCount": {
+            "type": "number"
           }
         },
         "required": [
           "id",
           "displayName",
-          "photo"
+          "photo",
+          "ratingAverage",
+          "ratingCount"
         ]
       },
       "DistanceBand": {
@@ -7547,6 +9683,14 @@
               }
             ]
           },
+          "ratingAverage": {
+            "type": "number",
+            "nullable": true,
+            "description": "Their stars from reviews (ADR-0030): one decimal, or null"
+          },
+          "ratingCount": {
+            "type": "number"
+          },
           "bio": {
             "type": "string",
             "nullable": true,
@@ -7557,6 +9701,8 @@
           "id",
           "displayName",
           "photo",
+          "ratingAverage",
+          "ratingCount",
           "bio"
         ]
       },
@@ -8340,7 +10486,8 @@
           "CLAIM_FILED",
           "CLAIM_DISAGREED",
           "CLAIM_RESOLVED",
-          "OFFER_WITHDRAWN"
+          "OFFER_WITHDRAWN",
+          "ADMIN_DECIDED"
         ]
       },
       "MessageViewResponse": {
@@ -8373,10 +10520,14 @@
           "text": {
             "type": "string",
             "nullable": true,
-            "description": "TEXT only; contact details masked until a booking goes ahead; null once deleted"
+            "description": "TEXT only; contact details masked until a booking goes ahead; null once deleted or removed"
           },
           "deleted": {
             "type": "boolean"
+          },
+          "removed": {
+            "type": "boolean",
+            "description": "An admin removed its text (ADR-0031)"
           },
           "systemCode": {
             "nullable": true,
@@ -8413,6 +10564,7 @@
           "mine",
           "text",
           "deleted",
+          "removed",
           "systemCode",
           "bookingId",
           "offer",
@@ -8811,6 +10963,990 @@
         "required": [
           "url",
           "expiresAt"
+        ]
+      },
+      "BookingReviewsResponse": {
+        "type": "object",
+        "properties": {
+          "bookingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "canReview": {
+            "type": "boolean",
+            "description": "True while the caller may still write theirs"
+          },
+          "reviewUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Until when reviews can be written; null if not completed"
+          },
+          "mine": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewResponse"
+              }
+            ]
+          },
+          "theirs": {
+            "nullable": true,
+            "description": "The other’s review about the caller, once public",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewResponse"
+              }
+            ]
+          },
+          "otherReviewed": {
+            "type": "boolean",
+            "description": "Whether the other wrote theirs (never what, while hidden)"
+          }
+        },
+        "required": [
+          "bookingId",
+          "canReview",
+          "reviewUntil",
+          "mine",
+          "theirs",
+          "otherReviewed"
+        ]
+      },
+      "WriteReviewBody": {
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "No phone numbers, emails or links; final once sent"
+          }
+        },
+        "required": [
+          "rating"
+        ]
+      },
+      "ReplyToReviewBody": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reply"
+        ]
+      },
+      "ReportReviewBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportReason"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "UserReviewsResponse": {
+        "type": "object",
+        "properties": {
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "reviews",
+          "nextCursor"
+        ]
+      },
+      "TrustSignalsResponse": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ratingAverage": {
+            "type": "number",
+            "nullable": true,
+            "description": "One decimal; null without reviews"
+          },
+          "ratingCount": {
+            "type": "number"
+          },
+          "completedRentals": {
+            "type": "number",
+            "description": "Bookings completed, as renter or lender"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "idVerified": {
+            "type": "boolean",
+            "description": "ID checked by Stripe Identity, or verified by Stripe for payouts (ADR-0032)"
+          }
+        },
+        "required": [
+          "userId",
+          "ratingAverage",
+          "ratingCount",
+          "completedRentals",
+          "emailVerified",
+          "idVerified"
+        ]
+      },
+      "ItemReportReason": {
+        "type": "string",
+        "enum": [
+          "PROHIBITED",
+          "SCAM",
+          "MISLEADING",
+          "OFFENSIVE",
+          "OTHER"
+        ]
+      },
+      "ReportItemBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItemReportReason"
+              }
+            ]
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Words for the BorrowBox team; no contact details"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "IdVerificationStartResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Stripe's ID check; it comes back to /settings#verification. Single use."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "AdminCountsResponse": {
+        "type": "object",
+        "properties": {
+          "inReview": {
+            "type": "number",
+            "description": "Handoffs nobody could confirm"
+          },
+          "disputes": {
+            "type": "number"
+          },
+          "messageReports": {
+            "type": "number",
+            "description": "Reported messages"
+          },
+          "reviewReports": {
+            "type": "number",
+            "description": "Reported reviews"
+          },
+          "itemReports": {
+            "type": "number",
+            "description": "Reported listings"
+          }
+        },
+        "required": [
+          "inReview",
+          "disputes",
+          "messageReports",
+          "reviewReports",
+          "itemReports"
+        ]
+      },
+      "AdminCaseKind": {
+        "type": "string",
+        "enum": [
+          "REVIEW",
+          "DISPUTE"
+        ]
+      },
+      "AdminBookingResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemTitle": {
+            "type": "string"
+          },
+          "renter": {
+            "$ref": "#/components/schemas/BookingPartyResponse"
+          },
+          "lender": {
+            "$ref": "#/components/schemas/BookingPartyResponse"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingStatus"
+              }
+            ]
+          },
+          "price": {
+            "$ref": "#/components/schemas/BookingPriceResponse"
+          },
+          "pricing": {
+            "description": "The item's rate card when the booking was requested",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItemPricingBody"
+              }
+            ]
+          },
+          "reason": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingCloseReason"
+              }
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "While REQUESTED: when it expires without an answer"
+          },
+          "payBy": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "While ACCEPTED: when it expires unless paid (ADR-0019)"
+          },
+          "handoff": {
+            "description": "The pickup and return (ADR-0026)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BookingHandoffResponse"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "itemId",
+          "itemTitle",
+          "renter",
+          "lender",
+          "start",
+          "end",
+          "status",
+          "price",
+          "pricing",
+          "reason",
+          "expiresAt",
+          "payBy",
+          "handoff",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminCasesResponse": {
+        "type": "object",
+        "properties": {
+          "cases": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBookingResponse"
+            }
+          }
+        },
+        "required": [
+          "cases"
+        ]
+      },
+      "AdminHandoffAnswersResponse": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HandoffPhase"
+              }
+            ]
+          },
+          "lender": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HandoffAnswer"
+              }
+            ]
+          },
+          "renter": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HandoffAnswer"
+              }
+            ]
+          }
+        },
+        "required": [
+          "phase",
+          "lender",
+          "renter"
+        ]
+      },
+      "AdminHandoffRecordResponse": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HandoffPhase"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "description": "QR, CODE, ANSWERS or ADMIN"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "phase",
+          "method",
+          "at"
+        ]
+      },
+      "AdminCaseResponse": {
+        "type": "object",
+        "properties": {
+          "booking": {
+            "$ref": "#/components/schemas/AdminBookingResponse"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminHandoffAnswersResponse"
+            }
+          },
+          "handoffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminHandoffRecordResponse"
+            }
+          },
+          "claim": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClaimResponse"
+              }
+            ]
+          },
+          "photos": {
+            "description": "Both people's condition photos (5-minute links)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConditionPhotoResponse"
+            }
+          }
+        },
+        "required": [
+          "booking",
+          "answers",
+          "handoffs",
+          "claim",
+          "photos"
+        ]
+      },
+      "HandoffDecision": {
+        "type": "string",
+        "enum": [
+          "PICKED_UP",
+          "NO_HANDOFF",
+          "RETURNED"
+        ],
+        "description": "PICKED_UP or NO_HANDOFF (expires, full refund) for a pickup; RETURNED for a return"
+      },
+      "DecideHandoffBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000,
+            "description": "Why: kept in the audit trail and, where someone is affected, emailed to them"
+          },
+          "decision": {
+            "description": "PICKED_UP or NO_HANDOFF (expires, full refund) for a pickup; RETURNED for a return",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HandoffDecision"
+              }
+            ]
+          }
+        },
+        "required": [
+          "note",
+          "decision"
+        ]
+      },
+      "DecideDisputeBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000,
+            "description": "Why: kept in the audit trail and, where someone is affected, emailed to them"
+          },
+          "awardCents": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Cents of the deposit for the lender: 0 to the claimed amount"
+          }
+        },
+        "required": [
+          "note",
+          "awardCents"
+        ]
+      },
+      "AdminReportResponse": {
+        "type": "object",
+        "properties": {
+          "reporterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportReason"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "reporterId",
+          "reason",
+          "at"
+        ]
+      },
+      "AdminMessageReportResponse": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemTitle": {
+            "type": "string"
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "senderName": {
+            "type": "string",
+            "nullable": true
+          },
+          "text": {
+            "type": "string",
+            "nullable": true,
+            "description": "Unmasked (viewing is logged); null if erased or removed"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReportResponse"
+            }
+          }
+        },
+        "required": [
+          "messageId",
+          "conversationId",
+          "itemId",
+          "itemTitle",
+          "senderId",
+          "senderName",
+          "text",
+          "sentAt",
+          "reports"
+        ]
+      },
+      "AdminMessageReportsResponse": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminMessageReportResponse"
+            }
+          }
+        },
+        "required": [
+          "reports"
+        ]
+      },
+      "ReportAction": {
+        "type": "string",
+        "enum": [
+          "DISMISS",
+          "REMOVE"
+        ]
+      },
+      "DecideReportBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000,
+            "description": "Why: kept in the audit trail and, where someone is affected, emailed to them"
+          },
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportAction"
+              }
+            ]
+          }
+        },
+        "required": [
+          "note",
+          "action"
+        ]
+      },
+      "AdminReviewReportResponse": {
+        "type": "object",
+        "properties": {
+          "review": {
+            "$ref": "#/components/schemas/ReviewResponse"
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Whom the review is about"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReportResponse"
+            }
+          }
+        },
+        "required": [
+          "review",
+          "subjectId",
+          "reports"
+        ]
+      },
+      "AdminReviewReportsResponse": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReviewReportResponse"
+            }
+          }
+        },
+        "required": [
+          "reports"
+        ]
+      },
+      "AdminReportedItemResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItemStatus"
+              }
+            ]
+          },
+          "lenderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lenderName": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverPhoto": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhotoUrlsResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "status",
+          "lenderId",
+          "lenderName",
+          "coverPhoto"
+        ]
+      },
+      "AdminItemReportEntryResponse": {
+        "type": "object",
+        "properties": {
+          "reporterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ItemReportReason"
+              }
+            ]
+          },
+          "details": {
+            "type": "string",
+            "nullable": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "reporterId",
+          "reason",
+          "details",
+          "at"
+        ]
+      },
+      "AdminItemReportResponse": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/AdminReportedItemResponse"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminItemReportEntryResponse"
+            }
+          }
+        },
+        "required": [
+          "item",
+          "reports"
+        ]
+      },
+      "AdminItemReportsResponse": {
+        "type": "object",
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminItemReportResponse"
+            }
+          }
+        },
+        "required": [
+          "reports"
+        ]
+      },
+      "AdminRemovedItemResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "lenderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "removedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "lenderId",
+          "removedAt"
+        ]
+      },
+      "AdminRemovedItemsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminRemovedItemResponse"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AdminNoteOnlyBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000,
+            "description": "Why: kept in the audit trail and, where someone is affected, emailed to them"
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "FindUserBody": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SuspensionResponse": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuspensionReason"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "The statement of reasons the person was emailed"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Null: until an admin lifts it"
+          }
+        },
+        "required": [
+          "reason",
+          "note",
+          "since",
+          "until"
+        ]
+      },
+      "AdminAccountResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null once erased"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              }
+            ]
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "idVerified": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "suspension": {
+            "nullable": true,
+            "description": "The suspension in force",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuspensionResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "role",
+          "emailVerified",
+          "idVerified",
+          "createdAt",
+          "deleted",
+          "suspension"
+        ]
+      },
+      "AdminUserResponse": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AdminAccountResponse"
+          },
+          "bookings": {
+            "description": "Their most recent bookings on either side, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminBookingResponse"
+            }
+          },
+          "messageReportsAgainst": {
+            "type": "number"
+          },
+          "reviewReportsAgainst": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "account",
+          "bookings",
+          "messageReportsAgainst",
+          "reviewReportsAgainst"
+        ]
+      },
+      "SuspendUserBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000,
+            "description": "Why: kept in the audit trail and, where someone is affected, emailed to them"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuspensionReason"
+              }
+            ]
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "In the future; absent: until an admin lifts it"
+          }
+        },
+        "required": [
+          "note",
+          "reason"
         ]
       },
       "HealthResponse": {

@@ -17,6 +17,8 @@ const OAUTH_REDIRECT_ERRORS = new Set([
   'OAUTH_CANCELLED',
   'RATE_LIMITED',
   'SERVICE_UNAVAILABLE',
+  // A suspended account (ADR-0031): the PWA says so instead of a generic error.
+  'ACCOUNT_SUSPENDED',
 ]);
 
 /** The web app's /auth/callback, with `?error=` when sign-in failed. */
