@@ -33,6 +33,14 @@ export const EMAIL_KINDS = [
   'CLAIM_DISAGREED',
   'CLAIM_WITHDRAWN',
   'CLAIM_DECIDED',
+  /** Reviews (ADR-0030): asked to review (twice at most), one received. */
+  'REVIEW_INVITED',
+  'REVIEW_RECEIVED',
+  /** The admin area (ADR-0031): decisions, each with the admin's reasons. */
+  'HANDOFF_DECIDED',
+  'LISTING_REMOVED',
+  'MESSAGE_REMOVED',
+  'REVIEW_REMOVED',
 ] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
 

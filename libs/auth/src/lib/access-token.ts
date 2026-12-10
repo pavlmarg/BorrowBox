@@ -1,3 +1,4 @@
+import type { UserRole } from '@borrowbox/contracts';
 import {
   SignJWT,
   errors as joseErrors,
@@ -24,11 +25,22 @@ export interface AuthUser {
   sessionId: string;
   /** When the token stops being valid (`exp`), e.g. to close a socket opened with it. */
   expiresAt: Date;
+  /** `ADMIN` only for accounts made admins by command (ADR-0031). */
+  role: UserRole;
+  /**
+   * When the person signed in (`auth_time`): the session's start, kept
+   * across refreshes. Admin actions need it to be recent (ADR-0031).
+   */
+  authTime: Date;
 }
 
 export interface AccessTokenSubject {
   userId: string;
   sessionId: string;
+  /** Defaults to `USER`. */
+  role?: UserRole;
+  /** When the session started; defaults to now (a fresh sign-in). */
+  authTime?: Date;
 }
 
 /** Thrown for any token that must not be trusted. The message is safe to log; the token is never included. */
@@ -59,10 +71,18 @@ export async function createAccessTokenSigner(
 ): Promise<AccessTokenSigner> {
   const key = await importPKCS8(options.privateKeyPem, ACCESS_TOKEN_ALG);
   return {
-    async sign({ userId, sessionId }, now = new Date()) {
+    async sign(
+      { userId, sessionId, role = 'USER', authTime },
+      now = new Date(),
+    ) {
       const iat = Math.floor(now.getTime() / 1000);
       const exp = iat + ACCESS_TOKEN_TTL_SECONDS;
-      const token = await new SignJWT({ sid: sessionId })
+      const authTimeSeconds = Math.floor((authTime ?? now).getTime() / 1000);
+      const token = await new SignJWT({
+        sid: sessionId,
+        role,
+        auth_time: authTimeSeconds,
+      })
         .setProtectedHeader({ alg: ACCESS_TOKEN_ALG, kid: options.keyId })
         .setIssuer(ACCESS_TOKEN_ISSUER)
         .setAudience(ACCESS_TOKEN_AUDIENCE)
@@ -112,11 +132,23 @@ export async function createAccessTokenVerifier(
         if (typeof payload['sid'] !== 'string') {
           throw new InvalidAccessTokenError('invalid sid');
         }
+        // Tokens from before ADR-0031 carry neither: an ordinary user who
+        // signed in when the token was issued.
+        const role = payload['role'] ?? 'USER';
+        if (role !== 'USER' && role !== 'ADMIN') {
+          throw new InvalidAccessTokenError('invalid role');
+        }
+        const authTime = payload['auth_time'] ?? payload.iat;
+        if (typeof authTime !== 'number' || !Number.isFinite(authTime)) {
+          throw new InvalidAccessTokenError('invalid auth_time');
+        }
         return {
           userId: payload.sub as string,
           tokenId: payload.jti as string,
           sessionId: payload['sid'],
           expiresAt: new Date((payload.exp as number) * 1000),
+          role,
+          authTime: new Date(authTime * 1000),
         };
       } catch (err) {
         if (err instanceof InvalidAccessTokenError) throw err;

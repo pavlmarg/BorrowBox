@@ -50,3 +50,21 @@ export const ItemDeletedV1 = defineEvent<ItemDeletedV1Payload>()(
   'item.deleted',
   1,
 );
+
+/**
+ * An admin took the listing down (ADR-0031). `item.updated` with status
+ * `REMOVED` follows in the same transaction for read models; this one is
+ * for what removal does: Bookings cancels the item's open bookings
+ * (`ITEM_REMOVED`, a full refund), Notifications emails the lender why.
+ */
+export interface ItemRemovedV1Payload {
+  itemId: string;
+  lenderId: string;
+  title: string;
+  /** The statement of reasons the lender is emailed. */
+  note: string;
+}
+export const ItemRemovedV1 = defineEvent<ItemRemovedV1Payload>()(
+  'item.removed',
+  1,
+);

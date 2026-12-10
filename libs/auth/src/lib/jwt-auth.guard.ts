@@ -7,7 +7,11 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
-import type { RpcErrorBody, RpcRequest } from '@borrowbox/contracts';
+import {
+  adminAccess,
+  type RpcErrorBody,
+  type RpcRequest,
+} from '@borrowbox/contracts';
 import {
   InvalidAccessTokenError,
   type AccessTokenVerifier,
@@ -82,6 +86,30 @@ export class RpcJwtAuthGuard implements CanActivate {
       if (err instanceof InvalidAccessTokenError) throw unauthenticated();
       throw err;
     }
+  }
+}
+
+/**
+ * Services' admin handlers (ADR-0031): the token as `RpcJwtAuthGuard`
+ * checks it, then an admin who signed in within 30 minutes. Rejects with
+ * `FORBIDDEN` or `REAUTHENTICATION_REQUIRED`, so every service that uses
+ * it has those codes in its contract. The gateway checks the same first.
+ */
+@Injectable()
+export class RpcAdminGuard extends RpcJwtAuthGuard {
+  override async canActivate(context: ExecutionContext): Promise<boolean> {
+    await super.canActivate(context);
+    const user = rpcUsers.get(context.switchToRpc().getData<object>());
+    const access = user ? adminAccess(user) : 'FORBIDDEN';
+    if (access === 'OK') return true;
+    const body: RpcErrorBody<'FORBIDDEN' | 'REAUTHENTICATION_REQUIRED'> =
+      access === 'FORBIDDEN'
+        ? { code: 'FORBIDDEN', message: 'Admins only' }
+        : {
+            code: 'REAUTHENTICATION_REQUIRED',
+            message: 'Sign in again to continue',
+          };
+    throw new RpcException(body);
   }
 }
 

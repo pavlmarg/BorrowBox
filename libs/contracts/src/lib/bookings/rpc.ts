@@ -26,7 +26,33 @@ import type {
   ConditionPhotoView,
   ConditionPhotosView,
 } from './condition-photos';
+import type {
+  AdminCaseRequest,
+  AdminCaseView,
+  AdminCasesRequest,
+  AdminCasesResponse,
+  AdminMessageReportsResponse,
+  AdminQueueCounts,
+  AdminReviewReportsResponse,
+  AdminUserBookings,
+  AdminUserRequest,
+  DecideDisputeRequest,
+  DecideHandoffRequest,
+  DecideMessageReportRequest,
+  DecideReviewReportRequest,
+} from './admin';
 import type { HandoffAnswer, HandoffPhase } from './handoff';
+import type {
+  BookingReviewsView,
+  ReplyToReviewRequest,
+  ReportReviewRequest,
+  ReviewView,
+  TrustSignals,
+  TrustSignalsRequest,
+  UserReviewsRequest,
+  UserReviewsResponse,
+  WriteReviewRequest,
+} from './reviews';
 
 /** Carried in `RpcErrorBody.code` (see `../rpc/rpc.ts`). */
 export type BookingsErrorCode =
@@ -72,6 +98,13 @@ export type BookingsErrorCode =
   | 'PHOTO_LIMIT_REACHED'
   /** The booking already has a damage claim (ADR-0028). */
   | 'CLAIM_EXISTS'
+  /** The item's deposit needs a verified ID (ADR-0032). */
+  | 'ID_VERIFICATION_REQUIRED'
+  /** Already reviewed, or the review window is closed (ADR-0030). */
+  | 'REVIEW_UNAVAILABLE'
+  /** Admin calls (ADR-0031): not an admin, or signed in too long ago. */
+  | 'FORBIDDEN'
+  | 'REAUTHENTICATION_REQUIRED'
   /** Unexpected failure; details are only in Bookings' logs. */
   | 'INTERNAL';
 
@@ -190,6 +223,13 @@ export interface BookingsDataExport {
   conditionPhotos: ConditionPhotoExport[];
   /** Damage claims on the caller's bookings, with only the caller's own texts (ADR-0028). */
   claims: ClaimExport[];
+  /** Reviews the caller wrote, and those about them (ADR-0030). */
+  reviewsWritten: ReviewView[];
+  reviewsReceived: ReviewView[];
+  /** Reviews the caller reported. */
+  reviewReports: Array<{ reviewId: string; reason: string; at: string }>;
+  /** When Bookings learned the ID was verified (ADR-0032), or null. */
+  idVerifiedAt: string | null;
 }
 
 export interface ClaimExport {
@@ -254,8 +294,27 @@ export const BookingsRpc = {
   claimWithdraw: 'bookings.claims.withdraw',
   claimAnswer: 'bookings.claims.answer',
   claimGet: 'bookings.claims.get',
+  // Reviews and trust (ADR-0030).
+  reviewsOfBooking: 'bookings.reviews.of-booking',
+  reviewWrite: 'bookings.reviews.write',
+  reviewReply: 'bookings.reviews.reply',
+  reviewReport: 'bookings.reviews.report',
+  // Public (no token needed).
+  userReviews: 'bookings.users.reviews',
+  trustSignals: 'bookings.users.trust',
   // GDPR.
   exportMe: 'bookings.me.export',
+  // The admin area (ADR-0031).
+  adminCounts: 'bookings.admin.counts',
+  adminCases: 'bookings.admin.cases',
+  adminCase: 'bookings.admin.case',
+  adminDecideHandoff: 'bookings.admin.handoff.decide',
+  adminDecideDispute: 'bookings.admin.dispute.decide',
+  adminMessageReports: 'bookings.admin.message-reports',
+  adminDecideMessageReport: 'bookings.admin.message-reports.decide',
+  adminReviewReports: 'bookings.admin.review-reports',
+  adminDecideReviewReport: 'bookings.admin.review-reports.decide',
+  adminUser: 'bookings.admin.user',
 } as const;
 
 /** Pattern → request/response types, for typed clients and handlers. */
@@ -316,6 +375,69 @@ export interface BookingsRpcContract {
   [BookingsRpc.exportMe]: {
     request: Record<string, never>;
     response: BookingsDataExport;
+  };
+  [BookingsRpc.reviewsOfBooking]: {
+    request: BookingRef;
+    response: BookingReviewsView;
+  };
+  /** REVIEW_UNAVAILABLE once written or after the window. */
+  [BookingsRpc.reviewWrite]: {
+    request: WriteReviewRequest;
+    response: BookingReviewsView;
+  };
+  /** The reviewed person, once, on a public review. */
+  [BookingsRpc.reviewReply]: {
+    request: ReplyToReviewRequest;
+    response: ReviewView;
+  };
+  [BookingsRpc.reviewReport]: { request: ReportReviewRequest; response: void };
+  [BookingsRpc.userReviews]: {
+    request: UserReviewsRequest;
+    response: UserReviewsResponse;
+  };
+  [BookingsRpc.trustSignals]: {
+    request: TrustSignalsRequest;
+    response: TrustSignals;
+  };
+  [BookingsRpc.adminCounts]: {
+    request: Record<string, never>;
+    response: AdminQueueCounts;
+  };
+  [BookingsRpc.adminCases]: {
+    request: AdminCasesRequest;
+    response: AdminCasesResponse;
+  };
+  [BookingsRpc.adminCase]: {
+    request: AdminCaseRequest;
+    response: AdminCaseView;
+  };
+  [BookingsRpc.adminDecideHandoff]: {
+    request: DecideHandoffRequest;
+    response: AdminCaseView;
+  };
+  [BookingsRpc.adminDecideDispute]: {
+    request: DecideDisputeRequest;
+    response: AdminCaseView;
+  };
+  [BookingsRpc.adminMessageReports]: {
+    request: Record<string, never>;
+    response: AdminMessageReportsResponse;
+  };
+  [BookingsRpc.adminDecideMessageReport]: {
+    request: DecideMessageReportRequest;
+    response: void;
+  };
+  [BookingsRpc.adminReviewReports]: {
+    request: Record<string, never>;
+    response: AdminReviewReportsResponse;
+  };
+  [BookingsRpc.adminDecideReviewReport]: {
+    request: DecideReviewReportRequest;
+    response: void;
+  };
+  [BookingsRpc.adminUser]: {
+    request: AdminUserRequest;
+    response: AdminUserBookings;
   };
 }
 
