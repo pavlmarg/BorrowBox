@@ -21,6 +21,12 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PROFILE_PHOTO_UPLOAD_STATUSES,
+  ID_VERIFICATION_STATUSES,
+  SUSPENSION_REASONS,
+  USER_ROLES,
+  type IdVerificationStatus,
+  type SuspensionReason,
+  type UserRole,
   type ProfilePhotoUploadStatus,
   isValidPassword,
   type Locale,
@@ -249,6 +255,18 @@ export class UserProfileResponse {
     description: 'Public bio (ADR-0025); null for none',
   })
   bio!: string | null;
+  @ApiProperty({
+    enum: USER_ROLES,
+    enumName: 'UserRole',
+    description: 'ADMIN opens the admin area (ADR-0031)',
+  })
+  role!: UserRole;
+  @ApiProperty({
+    enum: ID_VERIFICATION_STATUSES,
+    enumName: 'IdVerificationStatus',
+    description: 'The Stripe Identity check (ADR-0032)',
+  })
+  idVerification!: IdVerificationStatus;
   @ApiProperty({ format: 'date-time' }) createdAt!: string;
 }
 
@@ -294,6 +312,38 @@ export class ExportedSession {
   @ApiProperty({ format: 'date-time' }) expiresAt!: string;
 }
 
+export class ExportedIdVerification {
+  @ApiProperty({
+    enum: ID_VERIFICATION_STATUSES,
+    enumName: 'IdVerificationStatus',
+  })
+  status!: IdVerificationStatus;
+  @ApiProperty({ format: 'date-time', nullable: true, type: String })
+  verifiedAt!: string | null;
+}
+
+export class SuspensionResponse {
+  @ApiProperty({ enum: SUSPENSION_REASONS, enumName: 'SuspensionReason' })
+  reason!: SuspensionReason;
+  @ApiProperty({
+    description: 'The statement of reasons the person was emailed',
+  })
+  note!: string;
+  @ApiProperty({ format: 'date-time' }) since!: string;
+  @ApiProperty({
+    format: 'date-time',
+    nullable: true,
+    type: String,
+    description: 'Null: until an admin lifts it',
+  })
+  until!: string | null;
+}
+
+export class ExportedSuspension extends SuspensionResponse {
+  @ApiProperty({ format: 'date-time', nullable: true, type: String })
+  liftedAt!: string | null;
+}
+
 export class IdentityDataExportResponse {
   @ApiProperty({ format: 'date-time' }) exportedAt!: string;
   @ApiProperty({ type: ExportedUser }) user!: ExportedUser;
@@ -301,6 +351,10 @@ export class IdentityDataExportResponse {
   oauthIdentities!: ExportedOAuthIdentity[];
   @ApiProperty({ type: ExportedSession, isArray: true })
   sessions!: ExportedSession[];
+  @ApiProperty({ type: ExportedIdVerification })
+  idVerification!: ExportedIdVerification;
+  @ApiProperty({ type: ExportedSuspension, isArray: true })
+  suspensions!: ExportedSuspension[];
 }
 
 /** `GET /me/export`: one section per service that holds personal data. */

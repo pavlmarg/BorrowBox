@@ -11,7 +11,9 @@ export const EXPIRY_QUEUE = 'bookings-expiry';
 
 export type ExpiryJob =
   | { name: 'expire'; data: { bookingId: string } }
-  | { name: 'sweep'; data: Record<string, never> };
+  | { name: 'sweep'; data: Record<string, never> }
+  /** Review windows' reminders and closing (ADR-0030). */
+  | { name: 'reviews-sweep'; data: Record<string, never> };
 
 /** Redis connection options as BullMQ needs them (no per-request retry cap). */
 export function bullConnection(url: string): RedisOptions {

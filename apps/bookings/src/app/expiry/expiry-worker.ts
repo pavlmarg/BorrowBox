@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Worker, type Job } from 'bullmq';
 import type { BookingsConfig } from '../config';
+import { ReviewSweeper } from '../reviews/review-sweeper';
 import { BookingExpiry } from './booking-expiry';
 import { bullConnection, EXPIRY_QUEUE, ExpiryQueue } from './expiry-queue';
 
@@ -27,6 +28,7 @@ export class ExpiryWorker
     private readonly config: ConfigService<BookingsConfig, true>,
     private readonly queue: ExpiryQueue,
     private readonly expiry: BookingExpiry,
+    private readonly reviews: ReviewSweeper,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -45,6 +47,11 @@ export class ExpiryWorker
       { every: SWEEP_EVERY_MS },
       { name: 'sweep', data: {} },
     );
+    await this.queue.queue.upsertJobScheduler(
+      'reviews-sweep',
+      { every: SWEEP_EVERY_MS },
+      { name: 'reviews-sweep', data: {} },
+    );
   }
 
   private async run(job: Job): Promise<void> {
@@ -54,6 +61,9 @@ export class ExpiryWorker
         return;
       case 'sweep':
         await this.expiry.sweep();
+        return;
+      case 'reviews-sweep':
+        await this.reviews.sweep();
         return;
       default:
         throw new Error(`Unknown expiry job ${job.name}`);

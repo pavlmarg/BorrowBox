@@ -81,6 +81,24 @@ export async function markItemDeleted(
 }
 
 /**
+ * From `item.removed` (ADR-0031): no new requests, even before the
+ * `item.updated` sent with it arrives. Waits for requests in flight (they
+ * hold the row). A later snapshot (restored, as PAUSED) still applies.
+ */
+export async function markItemRemoved(
+  tx: EntityManager,
+  itemId: string,
+  occurredAt: string,
+): Promise<void> {
+  await tx.query(
+    `UPDATE items SET status = 'REMOVED',
+            snapshot_at = GREATEST(snapshot_at, $2)
+      WHERE item_id = $1 AND status <> 'DELETED'`,
+    [itemId, occurredAt],
+  );
+}
+
+/**
  * The item, or null if unknown. `share` locks the row until the
  * transaction ends, so a deletion waits for a request in flight and then
  * cancels it too.

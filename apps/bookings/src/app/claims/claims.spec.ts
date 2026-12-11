@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import type { ConfigService } from '@nestjs/config';
 import {
   BookingsRpc,
   type BookingView,
@@ -20,7 +19,6 @@ import {
   type BookingsHarness,
 } from '../../testing/bookings-harness';
 import { BookingExpiry } from '../expiry/booking-expiry';
-import { resolveDispute } from './resolve-dispute.task';
 
 const HOUR = 60 * 60 * 1000;
 const at = (hours: number) =>
@@ -29,7 +27,7 @@ const at = (hours: number) =>
 /**
  * Damage claims (ADR-0028) through real RPC, with Postgres (state, outbox)
  * and Redis (handoff nonces, timers): filing, agreeing, disagreeing,
- * withdrawing, the dev command, and what each writes for Payments.
+ * withdrawing, an admin's decision, and what each writes for Payments.
  */
 describe('Damage claims (integration)', () => {
   let pg: TestPostgres;
@@ -156,7 +154,10 @@ describe('Damage claims (integration)', () => {
       [bookingId],
     );
     const from = rows.findIndex((r) => r.routing_key === 'booking.returned.v1');
-    return rows.slice(from + 1);
+    // Reviews open at completion (ADR-0030); not the money's business here.
+    return rows
+      .slice(from + 1)
+      .filter((r) => !r.routing_key.startsWith('review.'));
   }
 
   it('settles an agreed claim at once: the award rides on booking.completed', async () => {
@@ -225,19 +226,26 @@ describe('Damage claims (integration)', () => {
     expect(events[3].payload).toMatchObject({ damageAwardCents: 0 });
   });
 
-  it('lets the dev command decide a dispute, within the claimed amount', async () => {
+  it('lets an admin decide a dispute, within the claimed amount', async () => {
     const { lender, renter, id } = await returned();
     await file(lender, id);
     await answer(renter, id, 'DISAGREE');
-    const run = (award: string) =>
-      resolveDispute(bookings.dataSource, {} as ConfigService, [
-        '--booking',
-        id,
-        '--award-cents',
-        award,
-      ]);
-    await expect(run('3001')).rejects.toThrow(/0 to the claimed 3000/);
-    await expect(run('1500')).resolves.toMatch(/1500 cents/);
+    const admin = randomUUID();
+    const decide = async (awardCents: number, token?: string) =>
+      bookings.send(
+        BookingsRpc.adminDecideDispute,
+        { bookingId: id, awardCents, note: 'Photos show the scratch.' },
+        { accessToken: token ?? (await bookings.adminTokenFor(admin)) },
+      );
+    expect(await failure(decide(3001))).toBe('VALIDATION_FAILED');
+    // Not an admin, or signed in too long ago (A1, A2).
+    expect(await failure(decide(1500, await bookings.tokenFor(lender)))).toBe(
+      'FORBIDDEN',
+    );
+    expect(
+      await failure(decide(1500, await bookings.adminTokenFor(admin, 31))),
+    ).toBe('REAUTHENTICATION_REQUIRED');
+    await decide(1500);
 
     const claim = (
       await bookings.send(
@@ -250,7 +258,14 @@ describe('Damage claims (integration)', () => {
     expect(await status(lender, id)).toBe('COMPLETED');
     const events = await eventsAfterReturn(id);
     expect(events.at(-1)?.payload).toMatchObject({ damageAwardCents: 1500 });
-    await expect(run('0')).rejects.toThrow(/COMPLETED, not DISPUTED/);
+    expect(await failure(decide(0))).toBe('INVALID_STATE');
+    const [audit] = await bookings.dataSource.query(
+      `SELECT admin_id, action, note FROM admin_actions
+        WHERE target_id = $1 AND action = 'DISPUTE_DECIDED'`,
+      [id],
+    );
+    expect(audit).toMatchObject({ admin_id: admin });
+    expect(audit.note).toMatch(/^1500 cents to the lender\. Photos/);
   });
 
   it('refuses claims outside the rules', async () => {

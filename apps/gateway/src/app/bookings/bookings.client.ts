@@ -37,6 +37,13 @@ const BOOKINGS_STATUS: Record<BookingsErrorCode, HttpStatus> = {
   HANDOFF_UNAVAILABLE: HttpStatus.SERVICE_UNAVAILABLE,
   PHOTO_LIMIT_REACHED: HttpStatus.CONFLICT,
   CLAIM_EXISTS: HttpStatus.CONFLICT,
+  // A deposit of €150 or more needs a verified ID (ADR-0032): the renter acts.
+  ID_VERIFICATION_REQUIRED: HttpStatus.FORBIDDEN,
+  // Reviews (ADR-0030): window closed, or already written/replied.
+  REVIEW_UNAVAILABLE: HttpStatus.CONFLICT,
+  // Admin calls (ADR-0031): not an admin, or signed in too long ago.
+  FORBIDDEN: HttpStatus.FORBIDDEN,
+  REAUTHENTICATION_REQUIRED: HttpStatus.FORBIDDEN,
   INTERNAL: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 
@@ -54,6 +61,7 @@ const MESSAGING_STATUS: Record<MessagingErrorCode, HttpStatus> = {
   PRICE_ABOVE_LIST: HttpStatus.CONFLICT,
   SLOT_TAKEN: HttpStatus.CONFLICT,
   PAYOUTS_NOT_SET_UP: HttpStatus.CONFLICT,
+  ID_VERIFICATION_REQUIRED: HttpStatus.FORBIDDEN,
   INTERNAL: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 

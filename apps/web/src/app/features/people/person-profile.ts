@@ -14,6 +14,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LanguageService } from '../../core/i18n/language';
 import { Avatar } from '../../shared/avatar/avatar';
 import { ItemCard } from '../../shared/catalog/item-card';
+import { PersonReviews } from '../reviews/person-reviews';
 import { MessagePerson } from './message-person';
 import { PersonStore } from './person.store';
 
@@ -33,6 +34,7 @@ import { PersonStore } from './person.store';
     Avatar,
     ItemCard,
     MessagePerson,
+    PersonReviews,
   ],
   providers: [PersonStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -119,6 +121,8 @@ import { PersonStore } from './person.store';
                 </ul>
               }
             </section>
+
+            <bb-person-reviews [userId]="p.id" [own]="own()" />
           }
         }
       }

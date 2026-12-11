@@ -2,6 +2,7 @@ import { Type } from 'class-transformer';
 import {
   IsBoolean,
   IsIn,
+  IsISO8601,
   IsInt,
   IsNotEmpty,
   IsObject,
@@ -74,6 +75,16 @@ export class UserNamePayload {
 export class UserIdPayload {
   @IsUUID()
   userId!: string;
+}
+
+/** `user.suspended.v1` (ADR-0031): until when, or null for no end. */
+export class UserSuspendedPayload {
+  @IsUUID()
+  userId!: string;
+
+  @ValidateIf((_, value) => value !== null)
+  @IsISO8601({ strict: true })
+  until!: string | null;
 }
 
 class PricingPayload implements ItemPricing {

@@ -10,5 +10,6 @@ export const ITEM_STATUS: ItemStatus[] = [
   'DRAFT',
   'ACTIVE',
   'PAUSED',
-  'DELETED'
+  'DELETED',
+  'REMOVED'
 ];

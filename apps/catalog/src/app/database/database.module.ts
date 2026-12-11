@@ -10,6 +10,7 @@ import { CatalogRentalLimitsVerifiedLenders1761100000000 } from './migrations/17
 import { CatalogItemBookings1761300000000 } from './migrations/1761300000000-catalog-item-bookings';
 import { CatalogLenderPhotos1763100000000 } from './migrations/1763100000000-catalog-lender-photos';
 import { CatalogLenderBio1763200000000 } from './migrations/1763200000000-catalog-lender-bio';
+import { CatalogTrust1764000000000 } from './migrations/1764000000000-catalog-trust';
 
 export const MIGRATIONS = [
   CreateOutboxTables1759140000000,
@@ -19,6 +20,7 @@ export const MIGRATIONS = [
   CatalogItemBookings1761300000000,
   CatalogLenderPhotos1763100000000,
   CatalogLenderBio1763200000000,
+  CatalogTrust1764000000000,
 ];
 
 export function createCatalogDataSource(url: string): DataSource {

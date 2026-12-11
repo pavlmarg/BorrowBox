@@ -60,6 +60,7 @@ describe('Bookings AppModule (integration)', () => {
       );
       expect(rows).toEqual(
         [
+          'admin_actions',
           'bookings',
           'claims',
           'condition_photos',
@@ -74,6 +75,9 @@ describe('Bookings AppModule (integration)', () => {
           'outbox',
           'photo_file_deletions',
           'processed_events',
+          'review_reports',
+          'review_windows',
+          'reviews',
           'users',
         ].map((table_name) => ({ table_schema: 'bookings', table_name })),
       );
@@ -82,7 +86,7 @@ describe('Bookings AppModule (integration)', () => {
     }
     // Idempotent: nothing left to run.
     expect(await bookings.dataSource.showMigrations()).toBe(false);
-    expect(MIGRATIONS).toHaveLength(8);
+    expect(MIGRATIONS).toHaveLength(9);
   });
 
   describe('database guards', () => {

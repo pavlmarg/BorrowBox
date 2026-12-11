@@ -11,4 +11,10 @@ export interface LenderSummaryResponse {
    */
   photo: (ProfilePhotoUrlsResponse & {
 }) | null;
+
+  /**
+   * Their stars from reviews (ADR-0030): one decimal, or null
+   */
+  ratingAverage: number | null;
+  ratingCount: number;
 }

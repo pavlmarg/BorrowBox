@@ -30,6 +30,13 @@ import type {
   SuggestPeopleRequest,
   SuggestPeopleResponse,
 } from './people';
+import type {
+  AdminItemReportsResponse,
+  AdminRemovedItemsResponse,
+  DecideItemReportRequest,
+  ReportItemRequest,
+  RestoreItemRequest,
+} from './reports';
 import type { PhotoContentType } from './validation';
 
 /** Carried in `RpcErrorBody.code` (see `../rpc/rpc.ts`). */
@@ -51,6 +58,11 @@ export type CatalogErrorCode =
   | 'INVALID_STATE'
   /** Publishing or unpausing needs a verified email (`UserProfile.emailVerified`). */
   | 'EMAIL_NOT_VERIFIED'
+  /** Reporting one's own item. */
+  | 'OWN_ITEM'
+  /** Admin calls (ADR-0031): not an admin, or signed in too long ago. */
+  | 'FORBIDDEN'
+  | 'REAUTHENTICATION_REQUIRED'
   /** Unexpected failure; details are only in Catalog's logs. */
   | 'INTERNAL';
 
@@ -136,6 +148,13 @@ export interface CatalogDataExport {
   /** When Catalog learned the email was verified (publishing needs it), or null. */
   emailVerifiedAt: string | null;
   items: OwnItem[];
+  /** Listings the caller reported (ADR-0031). */
+  itemReports: Array<{
+    itemId: string;
+    reason: string;
+    details: string | null;
+    at: string;
+  }>;
 }
 
 // --- Patterns ---------------------------------------------------------------
@@ -165,8 +184,15 @@ export const CatalogRpc = {
   confirmPhoto: 'catalog.photos.confirm',
   deletePhoto: 'catalog.photos.delete',
   reorderPhotos: 'catalog.photos.reorder',
+  // Reporting someone's listing (ADR-0031).
+  report: 'catalog.items.report',
   // GDPR.
   exportMe: 'catalog.me.export',
+  // The admin area (ADR-0031).
+  adminItemReports: 'catalog.admin.reports.list',
+  adminDecideItemReport: 'catalog.admin.reports.decide',
+  adminRemovedItems: 'catalog.admin.items.removed',
+  adminRestoreItem: 'catalog.admin.items.restore',
 } as const;
 
 /** Pattern → request/response types, for typed clients and handlers. */
@@ -225,6 +251,24 @@ export interface CatalogRpcContract {
   [CatalogRpc.exportMe]: {
     request: Record<string, never>;
     response: CatalogDataExport;
+  };
+  /** Repeating a report changes nothing; OWN_ITEM for one's own. */
+  [CatalogRpc.report]: { request: ReportItemRequest; response: void };
+  [CatalogRpc.adminItemReports]: {
+    request: Record<string, never>;
+    response: AdminItemReportsResponse;
+  };
+  [CatalogRpc.adminDecideItemReport]: {
+    request: DecideItemReportRequest;
+    response: void;
+  };
+  [CatalogRpc.adminRemovedItems]: {
+    request: Record<string, never>;
+    response: AdminRemovedItemsResponse;
+  };
+  [CatalogRpc.adminRestoreItem]: {
+    request: RestoreItemRequest;
+    response: void;
   };
 }
 

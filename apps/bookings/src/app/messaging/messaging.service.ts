@@ -18,7 +18,7 @@ import { addToOutbox } from '@borrowbox/outbox';
 import { DATA_SOURCE } from '@borrowbox/service-kit';
 import { decodeListCursor, encodeListCursor } from '../bookings/list-cursor';
 import { findItem } from '../read-models/items.repository';
-import { findUser } from '../read-models/users.repository';
+import { findUser, isGone } from '../read-models/users.repository';
 import { ChatPublisher, ChatPushes } from './chat-publisher';
 import { ChatQueue } from './chat-queue';
 import { MessagingError } from './messaging-errors';
@@ -83,7 +83,7 @@ export class MessagingService {
     if (existing) return this.view(tx, existing, user.userId);
 
     const me = await findUser(tx, user.userId);
-    if (me?.deleted_at) throw unauthenticated();
+    if (isGone(me)) throw unauthenticated();
     const item = await findItem(tx, itemId);
     if (!item || item.status === 'DRAFT') {
       throw new MessagingError('NOT_FOUND', 'Item not found');
@@ -95,7 +95,7 @@ export class MessagingService {
       );
     }
     const lender = await findUser(tx, item.lender_id);
-    if (item.status !== 'ACTIVE' || lender?.deleted_at) {
+    if (item.status !== 'ACTIVE' || isGone(lender)) {
       throw new MessagingError(
         'ITEM_UNAVAILABLE',
         "This item isn't available right now",
@@ -333,7 +333,7 @@ export class MessagingService {
   }
 
   private async assertActive(tx: EntityManager, user: AuthUser): Promise<void> {
-    if ((await findUser(tx, user.userId))?.deleted_at) throw unauthenticated();
+    if (isGone(await findUser(tx, user.userId))) throw unauthenticated();
   }
 
   private async mustFind(

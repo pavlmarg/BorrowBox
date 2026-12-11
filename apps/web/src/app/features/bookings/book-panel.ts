@@ -18,6 +18,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { PublicItemDetailResponse } from '../../api/models';
+import { ID_VERIFICATION_DEPOSIT_CENTS } from '@borrowbox/contracts';
 import { AuthStore } from '../../core/auth/auth.store';
 import { LanguageService } from '../../core/i18n/language';
 import {
@@ -259,6 +260,18 @@ const PREFERRED_START_HOUR = 10;
         }
       </div>
 
+      @if (needsIdCheck()) {
+        <p class="hint id-hint">
+          {{ t('bookings.book.idCheckNeeded') }}
+          <a
+            class="bb-text-action"
+            routerLink="/settings"
+            fragment="verification"
+            >{{ t('bookings.book.toIdCheck') }}</a
+          >
+        </p>
+      }
+
       @if (signedIn()) {
         <button
           mat-flat-button
@@ -292,6 +305,14 @@ const PREFERRED_START_HOUR = 10;
                 <a class="bb-text-action" routerLink="/settings">{{
                   t('bookings.book.toSettings')
                 }}</a>
+              }
+              @case ('ID_VERIFICATION_REQUIRED') {
+                <a
+                  class="bb-text-action"
+                  routerLink="/settings"
+                  fragment="verification"
+                  >{{ t('bookings.book.toIdCheck') }}</a
+                >
               }
               @case ('DUPLICATE_REQUEST') {
                 <a class="bb-text-action" routerLink="/bookings">{{
@@ -429,6 +450,16 @@ export class BookPanel implements OnInit {
   protected readonly endHour = signal<number | null>(null);
 
   protected readonly signedIn = computed(() => this.auth.isAuthenticated());
+  /**
+   * A deposit of €150 or more needs a verified ID (ADR-0032): said before
+   * the request, not only when it's refused.
+   */
+  protected readonly needsIdCheck = computed(
+    () =>
+      this.signedIn() &&
+      this.item().depositCents >= ID_VERIFICATION_DEPOSIT_CENTS &&
+      this.auth.user()?.idVerification !== 'VERIFIED',
+  );
   protected readonly limits = computed(() => limitsFor(this.item()));
   private readonly hourly = computed(
     () => this.item().pricing.hourlyCents !== undefined,

@@ -19,6 +19,7 @@ async function render(
   signedIn: boolean,
   url = '/explore?q=drill',
   wide = false,
+  role: 'USER' | 'ADMIN' = 'USER',
 ) {
   TestBed.configureTestingModule({
     providers: [
@@ -42,7 +43,7 @@ async function render(
         provide: AuthStore,
         useValue: {
           isAuthenticated: signal(signedIn),
-          user: signal(null),
+          user: signal(signedIn ? { role } : null),
           logout: () => Promise.resolve(),
         },
       },
@@ -84,6 +85,16 @@ describe('AppShell', () => {
     // Profile is the avatar in the phone bar, not a drawer entry.
     expect(texts).not.toContain('nav.profile');
     expect(texts).not.toContain('nav.login');
+  });
+
+  it('shows Admin only to admins (ADR-0031)', async () => {
+    const user = await render(true);
+    expect(user.links.map((l) => l.text)).not.toContain('nav.admin');
+    TestBed.resetTestingModule();
+    const admin = await render(true, '/explore', false, 'ADMIN');
+    expect(admin.links.find((l) => l.text === 'nav.admin')?.href).toBe(
+      '/admin',
+    );
   });
 
   it('gives full-bleed pages the whole area', async () => {

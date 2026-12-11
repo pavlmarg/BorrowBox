@@ -17,6 +17,12 @@ import {
   onReturned,
   onReviewRequested,
   onSettled,
+  onItemRemoved,
+  onMessageRemoved,
+  onReviewCreated,
+  onReviewInvited,
+  onReviewRemoved,
+  onReviewResolved,
 } from './plan';
 
 const booking: BookingSnapshotV1 = {
@@ -269,6 +275,117 @@ describe('which booking emails go to whom (N1)', () => {
       'otherId',
       'rentCents',
       'start',
+    ]);
+  });
+});
+
+describe('reviews and admin decisions (ADR-0030, ADR-0031)', () => {
+  const NOTE = 'Both sent photos of the handoff.';
+
+  it('asks those not yet reviewed, naming the other side', () => {
+    const invites = onReviewInvited({
+      bookingId: booking.bookingId,
+      itemTitle: 'Drill',
+      renterId: 'renter',
+      lenderId: 'lender',
+      askUserIds: ['lender'],
+      reviewUntil: '2026-11-15T12:00:00.000Z',
+      round: 2,
+    });
+    expect(who(invites)).toEqual(['REVIEW_INVITED>lender']);
+    expect(invites[0].data).toMatchObject({ otherId: 'renter', round: 2 });
+  });
+
+  it('tells the reviewed person the stars, never the text', () => {
+    const [email] = onReviewCreated({
+      reviewId: 'r',
+      bookingId: booking.bookingId,
+      itemTitle: 'Drill',
+      authorId: 'renter',
+      subjectId: 'lender',
+      rating: 4,
+      subject: { count: 1, total: 4 },
+    });
+    expect(email).toMatchObject({
+      kind: 'REVIEW_RECEIVED',
+      recipientId: 'lender',
+      data: { otherId: 'renter', rating: 4 },
+    });
+  });
+
+  it('tells both what an admin decided about a handoff, with the reasons', () => {
+    const emails = onReviewResolved({
+      ...booking,
+      reason: 'PICKUP_UNCONFIRMED',
+      decision: 'NO_HANDOFF',
+      note: NOTE,
+    });
+    expect(who(emails)).toEqual([
+      'HANDOFF_DECIDED>renter',
+      'HANDOFF_DECIDED>lender',
+    ]);
+    expect(emails[0].data).toMatchObject({ reason: 'NO_HANDOFF', note: NOTE });
+  });
+
+  it('tells the author of whatever an admin removed, with the reasons', () => {
+    expect(
+      who(
+        onItemRemoved({
+          itemId: 'i',
+          lenderId: 'lender',
+          title: 'Drill',
+          note: NOTE,
+        }),
+      ),
+    ).toEqual(['LISTING_REMOVED>lender']);
+    expect(
+      who(
+        onMessageRemoved({
+          messageId: 'm',
+          conversationId: 'c',
+          itemId: 'i',
+          itemTitle: 'Drill',
+          senderId: 'renter',
+          note: NOTE,
+        }),
+      ),
+    ).toEqual(['MESSAGE_REMOVED>renter']);
+    expect(
+      who(
+        onReviewRemoved({
+          reviewId: 'r',
+          bookingId: booking.bookingId,
+          authorId: 'renter',
+          subjectId: 'lender',
+          itemTitle: 'Drill',
+          note: NOTE,
+          subject: { count: 0, total: 0 },
+        }),
+      ),
+    ).toEqual(['REVIEW_REMOVED>renter']);
+  });
+
+  it('tells the other side of a suspension, and the renter of a removed listing', () => {
+    expect(
+      who(
+        onCancelled({
+          ...booking,
+          reason: 'ACCOUNT_SUSPENDED',
+          suspendedUserId: 'renter',
+        }),
+      ),
+    ).toEqual(['BOOKING_CANCELLED>lender']);
+    expect(
+      who(
+        onCancelled({
+          ...booking,
+          reason: 'ACCOUNT_SUSPENDED',
+          suspendedUserId: 'lender',
+        }),
+      ),
+    ).toEqual(['BOOKING_CANCELLED>renter']);
+    expect(who(onCancelled({ ...booking, reason: 'ITEM_REMOVED' }))).toEqual([
+      'BOOKING_CANCELLED>renter',
     ]);
   });
 });

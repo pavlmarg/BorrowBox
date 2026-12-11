@@ -23,7 +23,7 @@ import {
 } from '../bookings/bookings.repository';
 import { ChatPublisher, ChatPushes } from '../messaging/chat-publisher';
 import { addBookingLine } from '../messaging/system-messages';
-import { findUser } from '../read-models/users.repository';
+import { findUser, isGone } from '../read-models/users.repository';
 import { BookingsError } from '../rpc/rpc-errors';
 import type { AnswerClaimDto, FileClaimDto } from './claims.dto';
 import {
@@ -238,7 +238,7 @@ export class ClaimsService {
 
   /** An erased account may not act anymore (tokens outlive it by ≤15 min). */
   private async assertActive(tx: EntityManager, user: AuthUser): Promise<void> {
-    if ((await findUser(tx, user.userId))?.deleted_at) {
+    if (isGone(await findUser(tx, user.userId))) {
       throw new BookingsError('UNAUTHENTICATED', 'Authentication required');
     }
   }

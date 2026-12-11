@@ -6,6 +6,8 @@ import { BookingsProfileResponse } from '../models/bookings-profile-response';
 import { BookingViewResponse } from '../models/booking-view-response';
 import { ClaimExportResponse } from '../models/claim-export-response';
 import { ConditionPhotoExportResponse } from '../models/condition-photo-export-response';
+import { ReviewReportExportResponse } from '../models/review-report-export-response';
+import { ReviewResponse } from '../models/review-response';
 export interface BookingsDataExportResponse {
   asLender: Array<BookingViewResponse>;
   asRenter: Array<BookingViewResponse>;
@@ -14,6 +16,14 @@ export interface BookingsDataExportResponse {
   emailVerifiedAt: string | null;
   exportedAt: string;
   handoffs: Array<BookingHandoffExportResponse>;
+
+  /**
+   * When Bookings learned the ID was verified (ADR-0032)
+   */
+  idVerifiedAt: string | null;
   profile: (BookingsProfileResponse & {
 }) | null;
+  reviewReports: Array<ReviewReportExportResponse>;
+  reviewsReceived: Array<ReviewResponse>;
+  reviewsWritten: Array<ReviewResponse>;
 }

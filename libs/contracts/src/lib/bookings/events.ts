@@ -94,6 +94,11 @@ export interface BookingCancelledV1Payload extends BookingSnapshotV1 {
    * a renter's erasure (their cancellation) from a lender's (ADR-0021).
    */
   erasedUserId?: string;
+  /**
+   * With `ACCOUNT_SUSPENDED`: whose account was suspended; the money
+   * follows the erasure rules (ADR-0031, A8).
+   */
+  suspendedUserId?: string;
 }
 export const BookingCancelledV1 = defineEvent<BookingCancelledV1Payload>()(
   'booking.cancelled',

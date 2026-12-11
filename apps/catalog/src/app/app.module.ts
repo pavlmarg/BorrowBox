@@ -13,6 +13,7 @@ import { CatalogDatabaseModule } from './database/database.module';
 import { ItemsModule } from './items/items.module';
 import { LendersModule } from './lenders/lenders.module';
 import { PhotosModule } from './photos/photos.module';
+import { ReportsModule } from './reports/reports.module';
 import { SearchModule } from './search/search.module';
 
 export const configModule = serviceConfigModule('catalog', validateConfig);
@@ -36,6 +37,7 @@ export const configModule = serviceConfigModule('catalog', validateConfig);
     LendersModule,
     ItemsModule,
     SearchModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_PIPE, useValue: rpcValidationPipe },

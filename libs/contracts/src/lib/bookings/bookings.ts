@@ -30,6 +30,12 @@ export const BOOKING_STATUSES = [
 /** The state machine is ARCHITECTURE.md §4 with ADR-0015's changes. */
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
+/**
+ * Requesting an item with a deposit this high needs a verified ID
+ * (ADR-0032, V2): €150.
+ */
+export const ID_VERIFICATION_DEPOSIT_CENTS = 15_000;
+
 /** Statuses that hold the item's period (the DB's no-double-booking rule). */
 export const BOOKING_HOLDING_STATUSES = [
   'ACCEPTED',
@@ -42,12 +48,18 @@ export const BOOKING_HOLDING_STATUSES = [
 export const BOOKING_DECLINE_REASONS = ['LENDER', 'OVERLAP'] as const;
 export type BookingDeclineReason = (typeof BOOKING_DECLINE_REASONS)[number];
 
-/** Who or what cancelled a booking. */
+/**
+ * Who or what cancelled a booking. `ITEM_REMOVED`: an admin took the
+ * listing down; `ACCOUNT_SUSPENDED`: an admin suspended one of the two
+ * (ADR-0031).
+ */
 export const BOOKING_CANCEL_REASONS = [
   'RENTER',
   'LENDER',
   'ITEM_DELETED',
   'ACCOUNT_DELETED',
+  'ITEM_REMOVED',
+  'ACCOUNT_SUSPENDED',
 ] as const;
 export type BookingCancelReason = (typeof BOOKING_CANCEL_REASONS)[number];
 

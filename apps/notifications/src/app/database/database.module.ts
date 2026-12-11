@@ -5,6 +5,7 @@ import { NotificationsPaymentEmails1762800000000 } from './migrations/1762800000
 import { NotificationsRefundEmails1763000000000 } from './migrations/1763000000000-notifications-refund-emails';
 import { NotificationsHandoffEmails1763300000000 } from './migrations/1763300000000-notifications-handoff-emails';
 import { NotificationsClaimEmails1763500000000 } from './migrations/1763500000000-notifications-claim-emails';
+import { NotificationsTrustEmails1764000000000 } from './migrations/1764000000000-notifications-trust-emails';
 
 /**
  * The outbox tables come with `processed_events`, which the consumer needs.
@@ -17,6 +18,7 @@ export const MIGRATIONS = [
   NotificationsRefundEmails1763000000000,
   NotificationsHandoffEmails1763300000000,
   NotificationsClaimEmails1763500000000,
+  NotificationsTrustEmails1764000000000,
 ];
 
 /** Notifications' DataSource as `DATA_SOURCE` (from `@borrowbox/service-kit`). */

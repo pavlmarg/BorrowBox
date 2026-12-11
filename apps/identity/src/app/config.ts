@@ -142,6 +142,28 @@ export class IdentityConfig extends BaseServiceConfig {
   @IsString()
   @IsNotEmpty()
   S3_PUBLIC_BUCKET!: string;
+
+  /**
+   * Stripe Identity (ADR-0032): a restricted test-mode key with only the
+   * Identity permissions, separate from Payments' key. Empty switches ID
+   * checks off. A live key stops the service from starting (CLAUDE.md).
+   */
+  @Transform(({ value }) => (value === '' ? undefined : value))
+  @IsOptional()
+  @Matches(/^(sk|rk)_test_[A-Za-z0-9]+$/, {
+    message:
+      'STRIPE_IDENTITY_SECRET_KEY must be a Stripe test-mode key (rk_test_…)',
+  })
+  STRIPE_IDENTITY_SECRET_KEY?: string;
+
+  /** Signing secret of the Identity webhook endpoint; required with the key. */
+  @Transform(({ value }) => (value === '' ? undefined : value))
+  @ValidateIf((c: IdentityConfig) => c.STRIPE_IDENTITY_SECRET_KEY !== undefined)
+  @Matches(/^whsec_[A-Za-z0-9]+$/, {
+    message:
+      'STRIPE_IDENTITY_WEBHOOK_SECRET must be a webhook signing secret (whsec_…)',
+  })
+  STRIPE_IDENTITY_WEBHOOK_SECRET?: string;
 }
 
 /** For `ConfigModule.forRoot({ validate })`. Error messages name variables, never values. */

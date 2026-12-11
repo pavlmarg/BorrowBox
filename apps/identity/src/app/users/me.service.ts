@@ -27,7 +27,13 @@ import {
 import { IdentityError } from '../rpc/rpc-errors';
 import { assertLiveSession } from './live-session';
 import type { DeleteAccountDto, UpdateProfileDto } from './me.dto';
-import { announceProfile, findProfile, loadProfile } from './user-profile';
+import { listSuspensions } from './suspensions';
+import {
+  announceProfile,
+  findProfile,
+  idVerificationStatus,
+  loadProfile,
+} from './user-profile';
 
 /** Accounts without a password must have signed in this recently to delete themselves. */
 export const REAUTH_MAX_AGE_MS = 5 * 60 * 1000;
@@ -215,6 +221,12 @@ export class MeService {
           WHERE user_id = $1 ORDER BY created_at`,
         [auth.userId],
       );
+    const [check]: Array<{ status: string; verified_at: Date | null }> =
+      await db.query(
+        `SELECT status, verified_at FROM id_verifications WHERE user_id = $1`,
+        [auth.userId],
+      );
+    const suspensions = await listSuspensions(db, auth.userId);
     // One entry per sign-in session (token family), not per rotated token.
     const sessions: Array<{ created_at: Date; expires_at: Date }> =
       await db.query(
@@ -247,6 +259,11 @@ export class MeService {
         createdAt: s.created_at.toISOString(),
         expiresAt: s.expires_at.toISOString(),
       })),
+      idVerification: {
+        status: idVerificationStatus(check?.status ?? null),
+        verifiedAt: check?.verified_at?.toISOString() ?? null,
+      },
+      suspensions,
     };
   }
 
@@ -286,6 +303,22 @@ export class MeService {
         auth.userId,
       ]);
       await tx.query(`DELETE FROM email_tokens WHERE user_id = $1`, [
+        auth.userId,
+      ]);
+      // The ID check: Stripe holds the document until its session is
+      // redacted; the sweeper asks Stripe until it's done (ADR-0032).
+      await tx.query(
+        `INSERT INTO id_verification_redactions (session_id)
+         SELECT session_id FROM id_verifications WHERE user_id = $1
+         ON CONFLICT DO NOTHING`,
+        [auth.userId],
+      );
+      await tx.query(`DELETE FROM id_verifications WHERE user_id = $1`, [
+        auth.userId,
+      ]);
+      // Suspensions' notes describe the person; the admin audit trail keeps
+      // only that an action was taken on this id (ADR-0031).
+      await tx.query(`DELETE FROM suspensions WHERE user_id = $1`, [
         auth.userId,
       ]);
       await redactUserEvents(tx, auth.userId);

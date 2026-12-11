@@ -41,6 +41,7 @@ import {
 } from './delete-account.dialog';
 import { ThemeService } from '../../core/theme/theme';
 import { ProfilePhotoCard } from './profile-photo-card';
+import { IdVerificationCard } from './id-verification-card';
 import { ProfileStore } from './profile.store';
 import {
   bioLength,
@@ -55,6 +56,7 @@ const SECTIONS = [
   { id: 'password', title: 'accountEmails.password.title' },
   { id: 'appearance', title: 'profile.appearance.title' },
   { id: 'payouts', title: 'profile.payouts.title' },
+  { id: 'verification', title: 'idCheck.title' },
   { id: 'data', title: 'profile.export.title' },
   { id: 'delete', title: 'profile.delete.title' },
 ] as const;
@@ -78,6 +80,7 @@ const SECTIONS = [
     MatSlideToggleModule,
     GoogleButton,
     VerifyEmailNotice,
+    IdVerificationCard,
     ProfilePhotoCard,
   ],
   providers: [ProfileStore],
@@ -245,6 +248,12 @@ const SECTIONS = [
                 }}</span>
                 <span aria-hidden="true">›</span>
               </a>
+            </section>
+
+            <section id="verification" class="section">
+              <h2>{{ t('idCheck.title') }}</h2>
+              <p class="info">{{ t('idCheck.description') }}</p>
+              <bb-id-verification-card />
             </section>
 
             <section id="data" class="section">

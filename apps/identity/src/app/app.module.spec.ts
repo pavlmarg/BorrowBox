@@ -73,13 +73,17 @@ describe('Identity AppModule (integration)', () => {
       );
       expect(rows).toEqual(
         [
+          'admin_actions',
           'email_tokens',
+          'id_verification_redactions',
+          'id_verifications',
           'migrations',
           'oauth_identities',
           'outbox',
           'photo_file_deletions',
           'processed_events',
           'refresh_tokens',
+          'suspensions',
           'user_photos',
           'users',
         ].map((table_name) => ({ table_schema: 'identity', table_name })),
@@ -89,7 +93,7 @@ describe('Identity AppModule (integration)', () => {
     }
     // Idempotent: nothing left to run.
     expect(await identity.dataSource.showMigrations()).toBe(false);
-    expect(MIGRATIONS).toHaveLength(6);
+    expect(MIGRATIONS).toHaveLength(7);
   });
 
   it('enforces case-insensitive unique emails and the display-name rule', async () => {

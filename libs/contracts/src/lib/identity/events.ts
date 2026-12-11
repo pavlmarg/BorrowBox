@@ -71,3 +71,41 @@ export const UserEmailVerifiedV1 = defineEvent<UserEmailVerifiedV1Payload>()(
   'user.email_verified',
   1,
 );
+
+/**
+ * An admin suspended the account (ADR-0031). Identity has signed it out
+ * everywhere and emailed the reasons. Catalog hides their items until
+ * `until` (null: until `user.unsuspended`); Bookings cancels their bookings
+ * that haven't started and refuses new ones. Newest event wins.
+ */
+export interface UserSuspendedV1Payload {
+  userId: string;
+  /** ISO-8601, or null for no end. */
+  until: string | null;
+}
+export const UserSuspendedV1 = defineEvent<UserSuspendedV1Payload>()(
+  'user.suspended',
+  1,
+);
+
+/** An admin lifted the suspension before its end (ADR-0031). */
+export interface UserUnsuspendedV1Payload {
+  userId: string;
+}
+export const UserUnsuspendedV1 = defineEvent<UserUnsuspendedV1Payload>()(
+  'user.unsuspended',
+  1,
+);
+
+/**
+ * Stripe Identity verified the person's ID document (ADR-0032). Sent once
+ * per account; nothing from the document travels, only the fact. Bookings
+ * lets them request items with a high deposit.
+ */
+export interface UserVerifiedV1Payload {
+  userId: string;
+}
+export const UserVerifiedV1 = defineEvent<UserVerifiedV1Payload>()(
+  'user.verified',
+  1,
+);

@@ -38,6 +38,8 @@ export type MessagingErrorCode =
   | 'SLOT_TAKEN'
   /** An offer with something to pay needs the lender's payouts set up (ADR-0019). */
   | 'PAYOUTS_NOT_SET_UP'
+  /** Booking an offer for an item with a high deposit needs a verified ID (ADR-0032). */
+  | 'ID_VERIFICATION_REQUIRED'
   | 'INTERNAL';
 
 // --- Requests ---------------------------------------------------------------

@@ -14,13 +14,19 @@ import {
   MaxLength,
   Min,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import {
   BOOKING_CANCEL_REASONS,
   BOOKING_DECLINE_REASONS,
   BOOKING_EXPIRE_REASONS,
   BOOKING_REVIEW_REASONS,
+  ADMIN_NOTE_MAX_LENGTH,
   DISPUTE_RESOLUTIONS,
+  HANDOFF_DECISIONS,
+  REVIEW_RATING_MAX,
+  REVIEW_RATING_MIN,
   HANDOFF_PHASES,
   DISPLAY_NAME_MAX_LENGTH,
   EMAIL_MAX_LENGTH,
@@ -45,6 +51,13 @@ import {
   type PaymentFailedV1Payload,
   type PaymentRefundedV1Payload,
   type PaymentSettledV1Payload,
+  type BookingReviewResolvedV1Payload,
+  type HandoffDecision,
+  type ItemRemovedV1Payload,
+  type MessageRemovedV1Payload,
+  type ReviewCreatedV1Payload,
+  type ReviewInvitedV1Payload,
+  type ReviewRemovedV1Payload,
 } from '@borrowbox/contracts';
 
 /**
@@ -216,6 +229,11 @@ export class ExpiredPayload extends BookingPayload {
 export class CancelledPayload extends BookingPayload {
   @IsIn(BOOKING_CANCEL_REASONS)
   reason!: BookingCancelReason;
+
+  /** `ACCOUNT_SUSPENDED`: whose account (ADR-0031). */
+  @IsOptional()
+  @IsUUID()
+  suspendedUserId?: string;
 }
 
 /** `booking.returned.v1`. */
@@ -358,4 +376,162 @@ export class UnreadPayload implements ConversationUnreadV1Payload {
   @IsInt()
   @Min(1)
   unreadCount!: number;
+}
+
+/** A rating summary: only shape-checked, Notifications doesn't use it. */
+class RatingSummaryPayload {
+  @IsInt()
+  @Min(0)
+  count!: number;
+
+  @IsInt()
+  @Min(0)
+  total!: number;
+}
+
+/** `review.invited.v1` (ADR-0030). */
+export class ReviewInvitedPayload implements ReviewInvitedV1Payload {
+  @IsUUID()
+  bookingId!: string;
+
+  @IsString()
+  @MaxLength(ITEM_TITLE_MAX_LENGTH)
+  itemTitle!: string;
+
+  @IsUUID()
+  renterId!: string;
+
+  @IsUUID()
+  lenderId!: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(2)
+  @IsUUID('all', { each: true })
+  askUserIds!: string[];
+
+  @IsISO8601({ strict: true })
+  reviewUntil!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(2)
+  round!: 1 | 2;
+}
+
+/** `review.created.v1`. */
+export class ReviewCreatedPayload implements ReviewCreatedV1Payload {
+  @IsUUID()
+  reviewId!: string;
+
+  @IsUUID()
+  bookingId!: string;
+
+  @IsString()
+  @MaxLength(ITEM_TITLE_MAX_LENGTH)
+  itemTitle!: string;
+
+  @IsUUID()
+  authorId!: string;
+
+  @IsUUID()
+  subjectId!: string;
+
+  @IsInt()
+  @Min(REVIEW_RATING_MIN)
+  @Max(REVIEW_RATING_MAX)
+  rating!: number;
+
+  @ValidateNested()
+  @Type(() => RatingSummaryPayload)
+  subject!: RatingSummaryPayload;
+}
+
+/** The admin's statement of reasons (ADR-0031). */
+class AdminNoteField {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ADMIN_NOTE_MAX_LENGTH)
+  note!: string;
+}
+
+/** `review.removed.v1`. */
+export class ReviewRemovedPayload
+  extends AdminNoteField
+  implements ReviewRemovedV1Payload
+{
+  @IsUUID()
+  reviewId!: string;
+
+  @IsUUID()
+  bookingId!: string;
+
+  @IsUUID()
+  authorId!: string;
+
+  @IsUUID()
+  subjectId!: string;
+
+  @IsString()
+  @MaxLength(ITEM_TITLE_MAX_LENGTH)
+  itemTitle!: string;
+
+  @ValidateNested()
+  @Type(() => RatingSummaryPayload)
+  subject!: RatingSummaryPayload;
+}
+
+/** `item.removed.v1`. */
+export class ItemRemovedPayload
+  extends AdminNoteField
+  implements ItemRemovedV1Payload
+{
+  @IsUUID()
+  itemId!: string;
+
+  @IsUUID()
+  lenderId!: string;
+
+  @IsString()
+  @MaxLength(ITEM_TITLE_MAX_LENGTH)
+  title!: string;
+}
+
+/** `message.removed.v1`. */
+export class MessageRemovedPayload
+  extends AdminNoteField
+  implements MessageRemovedV1Payload
+{
+  @IsUUID()
+  messageId!: string;
+
+  @IsUUID()
+  conversationId!: string;
+
+  @IsUUID()
+  itemId!: string;
+
+  @IsString()
+  @MaxLength(ITEM_TITLE_MAX_LENGTH)
+  itemTitle!: string;
+
+  @IsUUID()
+  senderId!: string;
+}
+
+/** `booking.review_resolved.v1`. */
+export class ReviewResolvedPayload
+  extends BookingPayload
+  implements BookingReviewResolvedV1Payload
+{
+  @IsIn(BOOKING_REVIEW_REASONS)
+  reason!: BookingReviewReason;
+
+  @IsIn(HANDOFF_DECISIONS)
+  decision!: HandoffDecision;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ADMIN_NOTE_MAX_LENGTH)
+  note!: string;
 }

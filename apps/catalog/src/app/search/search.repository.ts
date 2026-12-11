@@ -6,6 +6,7 @@ import type {
   ProfilePhotoUrls,
 } from '@borrowbox/contracts';
 import type { ItemRow } from '../items/items.repository';
+import { LENDER_SHOWN } from '../lenders/lenders.repository';
 import type { SearchCursor } from './search-paging';
 
 /**
@@ -39,6 +40,8 @@ export type PublicItemRow = Pick<
   lender_name: string;
   lender_photo: ProfilePhotoUrls | null;
   lender_bio: string | null;
+  lender_rating_count: number;
+  lender_rating_total: number;
   /** The first READY photo's key, if any. */
   cover_key: string | null;
   /** Metres from the reference point to the public point. */
@@ -69,13 +72,15 @@ const PUBLIC_COLUMNS =
   ' ST_X(i.location_public::geometry) AS public_lng,' +
   ' l.user_id AS lender_id, l.display_name AS lender_name,' +
   ' l.photo AS lender_photo, l.bio AS lender_bio,' +
+  ' l.rating_count AS lender_rating_count, l.rating_total AS lender_rating_total,' +
   ' (SELECT ph.public_key FROM item_photos ph' +
   "   WHERE ph.item_id = i.id AND ph.status = 'READY'" +
   '   ORDER BY ph.position LIMIT 1) AS cover_key';
 
 const VISIBLE =
   ' FROM items i' +
-  ' JOIN lenders l ON l.user_id = i.lender_id AND l.deleted_at IS NULL';
+  ' JOIN lenders l ON l.user_id = i.lender_id AND ' +
+  LENDER_SHOWN;
 
 /**
  * The search's filters on $1–$8: point (lng, lat), radius, text, category,
@@ -272,7 +277,9 @@ export async function similarItems(
        SELECT i.id, i.lender_id, i.category, i.location_public,
               tsvector_to_array(ts_filter(i.search_vector, '{a}')) AS words
          FROM items i
-         JOIN lenders l ON l.user_id = i.lender_id AND l.deleted_at IS NULL
+         JOIN lenders l ON l.user_id = i.lender_id AND ` +
+      LENDER_SHOWN +
+      `
         WHERE i.id = $1 AND i.status = 'ACTIVE')
      SELECT ` +
       PUBLIC_COLUMNS +
@@ -353,7 +360,9 @@ export async function suggestPeople(
     `SELECT l.user_id, l.display_name, l.photo, count(*)::int AS item_count
        FROM lenders l
        JOIN items i ON i.lender_id = l.user_id AND i.status = 'ACTIVE'
-      WHERE l.deleted_at IS NULL
+      WHERE ` +
+      LENDER_SHOWN +
+      `
         AND NOT EXISTS (
           SELECT 1 FROM unnest($1::text[]) AS w(word)
            WHERE NOT EXISTS (

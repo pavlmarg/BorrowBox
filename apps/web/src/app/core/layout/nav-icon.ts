@@ -25,7 +25,8 @@ export type NavIconName =
   | 'camera'
   | 'upload'
   | 'pause'
-  | 'play';
+  | 'play'
+  | 'shield';
 
 /** Outline icons as inline SVG: no icon font, nothing loaded from a CDN. */
 @Component({
@@ -55,6 +56,12 @@ export type NavIconName =
         @case ('profile') {
           <circle cx="12" cy="8.5" r="4" />
           <path d="M4 20.5c1.2-3.6 4.3-5.5 8-5.5s6.8 1.9 8 5.5" />
+        }
+        @case ('shield') {
+          <path
+            d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6L12 3Z"
+          />
+          <path d="m9 12 2 2 4-4" />
         }
         @case ('settings') {
           <circle cx="12" cy="12" r="3" />

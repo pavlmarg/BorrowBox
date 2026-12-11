@@ -10,6 +10,8 @@ import {
   UserEmailVerifiedV1,
   UserProfileUpdatedV1,
   UserRegisteredV1,
+  UserSuspendedV1,
+  UserUnsuspendedV1,
   type EventEnvelope,
 } from '@borrowbox/contracts';
 import type { EventBus } from '@borrowbox/messaging';
@@ -25,11 +27,13 @@ import { PhotoQueue } from '../photos/photo-queue';
 import {
   markLenderDeleted,
   saveLenderName,
+  saveLenderSuspension,
   saveLenderVerified,
 } from './lenders.repository';
 import {
   UserDeletionPayload,
   UserNamePayload,
+  UserSuspendedPayload,
   UserVerifiedPayload,
 } from './user-event-payloads';
 
@@ -38,7 +42,7 @@ export const USER_EVENTS_QUEUE = 'catalog.user-events';
 
 /**
  * Identity's user events → Catalog's lender names and verified lenders, and
- * GDPR erasure of a deleted account's items. One queue for all four (RabbitMQ topology:
+ * GDPR erasure of a deleted account's items, and suspensions. One queue for all (RabbitMQ topology:
  * `catalog.user-events` + retries + DLQ, ADR-0001).
  */
 @Injectable()
@@ -60,6 +64,8 @@ export class UserEventsConsumer implements OnApplicationBootstrap {
         UserProfileUpdatedV1.routingKey,
         UserEmailVerifiedV1.routingKey,
         UserDeletionRequestedV1.routingKey,
+        UserSuspendedV1.routingKey,
+        UserUnsuspendedV1.routingKey,
       ],
       handler: (envelope, { routingKey }) => this.handle(envelope, routingKey),
     });
@@ -90,6 +96,21 @@ export class UserEventsConsumer implements OnApplicationBootstrap {
         const { userId } = parsePayload(envelope, UserVerifiedPayload);
         await handleOnce(this.dataSource, USER_EVENTS_QUEUE, envelope, (tx) =>
           saveLenderVerified(tx, userId, envelope.occurredAt),
+        );
+        return;
+      }
+      // A suspended person's items leave search until it ends (ADR-0031).
+      case UserSuspendedV1.routingKey: {
+        const { userId, until } = parsePayload(envelope, UserSuspendedPayload);
+        await handleOnce(this.dataSource, USER_EVENTS_QUEUE, envelope, (tx) =>
+          saveLenderSuspension(tx, userId, true, until, envelope.occurredAt),
+        );
+        return;
+      }
+      case UserUnsuspendedV1.routingKey: {
+        const { userId } = parsePayload(envelope, UserVerifiedPayload);
+        await handleOnce(this.dataSource, USER_EVENTS_QUEUE, envelope, (tx) =>
+          saveLenderSuspension(tx, userId, false, null, envelope.occurredAt),
         );
         return;
       }

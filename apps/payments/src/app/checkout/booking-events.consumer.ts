@@ -61,6 +61,8 @@ class BookingPayload implements BookingSnapshotV1 {
   // booking.expired / .cancelled
   @IsOptional() @IsString() @MaxLength(40) reason?: string;
   @IsOptional() @IsUUID() erasedUserId?: string;
+  // An admin suspended this account (ADR-0031, A8)
+  @IsOptional() @IsUUID() suspendedUserId?: string;
   // booking.completed after a damage claim (ADR-0028)
   @IsOptional() @IsInt() @Min(0) damageAwardCents?: number;
 }
@@ -117,8 +119,13 @@ export class BookingEventsConsumer implements OnApplicationBootstrap {
             ? {
                 occurredAt: envelope.occurredAt,
                 reason: booking.reason ?? 'UNKNOWN',
-                ...(booking.erasedUserId
-                  ? { erasedUserId: booking.erasedUserId }
+                // Whose account closing caused it: erased, or suspended
+                // (A8: the same money rules as an erasure).
+                ...(booking.erasedUserId || booking.suspendedUserId
+                  ? {
+                      erasedUserId: (booking.erasedUserId ??
+                        booking.suspendedUserId) as string,
+                    }
                   : {}),
               }
             : null;

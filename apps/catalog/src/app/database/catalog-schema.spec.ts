@@ -476,6 +476,9 @@ describe('Catalog schema (integration)', () => {
         )
       ).map((r: { column_name: string }) => r.column_name);
 
+    expect(await lenderColumns()).toContain('rating_count');
+    await db.undoLastMigration(); // Phase 6: reports, suspensions, stars
+    expect(await lenderColumns()).not.toContain('rating_count');
     expect(await lenderColumns()).toContain('bio');
     await db.undoLastMigration(); // lender bios
     expect(await lenderColumns()).not.toContain('bio');
@@ -496,7 +499,7 @@ describe('Catalog schema (integration)', () => {
     expect(await tables()).toEqual(['item_photos', 'items', 'lenders']);
     await db.undoLastMigration(); // initial
     expect(await tables()).toEqual([]);
-    expect(await runMigrations(db)).toBe(6);
+    expect(await runMigrations(db)).toBe(7);
     expect(await tables()).toHaveLength(6);
     expect(await itemColumns()).toEqual([
       'max_rental_hours',

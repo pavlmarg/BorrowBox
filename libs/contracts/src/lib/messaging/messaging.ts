@@ -51,6 +51,8 @@ export const SYSTEM_MESSAGE_CODES = [
   'CLAIM_DISAGREED',
   'CLAIM_RESOLVED',
   'OFFER_WITHDRAWN',
+  /** An admin decided a handoff under review (ADR-0031). */
+  'ADMIN_DECIDED',
 ] as const;
 export type SystemMessageCode = (typeof SYSTEM_MESSAGE_CODES)[number];
 
@@ -103,6 +105,8 @@ export interface MessageView {
    */
   text: string | null;
   deleted: boolean;
+  /** An admin removed it after a report (ADR-0031); `text` is null. */
+  removed: boolean;
   systemCode: SystemMessageCode | null;
   bookingId: string | null;
   /** `OFFER` only: the offer as it is now. */
@@ -123,7 +127,10 @@ export interface ConversationView {
   unreadCount: number;
   /** Up to when the other person has read, for "seen". */
   otherReadAt: string | null;
-  /** True when the item is deleted or an account erased: nobody can write. */
+  /**
+   * True when the item is deleted or removed, or an account erased or
+   * suspended: nobody can write.
+   */
   closed: boolean;
   openOffer: OfferView | null;
   createdAt: string;

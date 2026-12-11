@@ -17,7 +17,7 @@ import {
   lockBooking,
   type BookingRow,
 } from '../bookings/bookings.repository';
-import { findUser } from '../read-models/users.repository';
+import { findUser, isGone } from '../read-models/users.repository';
 import { BookingsError } from '../rpc/rpc-errors';
 import { PhotoQueue } from './photo-queue';
 import { PhotoStorage } from './photo-storage';
@@ -221,6 +221,23 @@ export class PhotosService {
     };
   }
 
+  /**
+   * Both people's photos of a booking for an admin deciding a case
+   * (ADR-0031): the same 5-minute links; the caller checked the role.
+   */
+  async forAdmin(
+    tx: EntityManager,
+    booking: BookingRow,
+    now = new Date(),
+  ): Promise<ConditionPhotoView[]> {
+    const rows = await listPhotos(tx, booking.id);
+    return Promise.all(
+      rows
+        .filter((row) => row.status === 'READY')
+        .map((row) => this.toView(row, booking, null, now)),
+    );
+  }
+
   /** The caller's own photos, with links, for `GET /me/export`. */
   async exportOf(
     tx: EntityManager,
@@ -243,7 +260,7 @@ export class PhotosService {
   private async toView(
     row: PhotoRow,
     booking: BookingRow,
-    user: AuthUser,
+    user: AuthUser | null,
     now: Date,
   ): Promise<ConditionPhotoView> {
     const links =
@@ -254,7 +271,7 @@ export class PhotosService {
       id: row.id,
       phase: row.phase,
       takenBy: row.uploader_id === booking.renter_id ? 'RENTER' : 'LENDER',
-      mine: row.uploader_id === user.userId,
+      mine: row.uploader_id === user?.userId,
       status: row.status,
       takenAt: row.confirmed_at?.toISOString() ?? null,
       urls: links?.urls ?? null,
@@ -274,7 +291,7 @@ export class PhotosService {
 
   /** An erased account may not act anymore (tokens outlive it by ≤15 min). */
   private async assertActive(tx: EntityManager, user: AuthUser): Promise<void> {
-    if ((await findUser(tx, user.userId))?.deleted_at) {
+    if (isGone(await findUser(tx, user.userId))) {
       throw new BookingsError('UNAUTHENTICATED', 'Authentication required');
     }
   }

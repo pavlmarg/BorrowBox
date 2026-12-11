@@ -9,7 +9,7 @@ Full design (read before any structural change): @docs/ARCHITECTURE.md
 ADRs — read the relevant one before touching that area:
 - Messaging / RabbitMQ topology → `docs/adr/0001-rabbitmq.md`
 - Monorepo layout, DB schemas & roles → `docs/adr/0002-nx-monorepo-schema-per-service.md`
-- Anything involving money / Stripe → `docs/adr/0003-stripe-separate-charges-transfers.md`, then `0019-payments-fees-and-policies.md` (onboarding, webhooks, payment timeout, checkout, refunds), then `0020-booking-fees.md` (the fees), then `0021-refunds-and-settlement.md` (refunds, settlement), then `0022-standard-service-agreement.md` (lenders' Stripe agreement), then `0028-damage-claims.md` (damage awards at settlement)
+- Anything involving money / Stripe → `docs/adr/0003-stripe-separate-charges-transfers.md`, then `0019-payments-fees-and-policies.md` (onboarding, webhooks, payment timeout, checkout, refunds), then `0020-booking-fees.md` (the fees), then `0021-refunds-and-settlement.md` (refunds, settlement), then `0022-standard-service-agreement.md` (lenders' Stripe agreement), then `0028-damage-claims.md` (damage awards at settlement), then `0031-admin-area.md` (admin decisions, suspensions' cancellations)
 - Item locations, maps, photos → `docs/adr/0004-location-fuzzing.md`, then `0007-location-privacy-search.md` (supersedes parts of 0004), then `0011-one-offset-per-place.md` (amends 0007's offset rule), then `0023-further-away-results.md` (search beyond the radius)
 - Map tiles, setting item locations → `docs/adr/0008-maps-pin-drop.md`; Explore's map markers → `docs/adr/0014-price-tags-on-explore-map.md`
 - Photo uploads and processing → `docs/adr/0009-photo-pipeline.md`, then `0013-wider-photo-formats.md` (formats, browser conversion, camera); profile photos (Identity) → `0024-profile-photos.md`; condition photos (Bookings, private bucket) → `0027-condition-photos.md`
@@ -21,12 +21,15 @@ ADRs — read the relevant one before touching that area:
 - Booking periods, prices, states, where to meet → `docs/adr/0015-booking-model.md`, then `0029-booking-start-and-units.md` (start time, lengths in whole units)
 - Notifications, email, account-security emails and tokens → `docs/adr/0016-notifications-and-email.md`
 - Chat (conversations, masking, live delivery) → `docs/adr/0017-in-app-chat.md`; price offers in chat → `docs/adr/0018-price-offers.md`
+- Reviews, stars, trust signals → `docs/adr/0030-reviews-and-trust.md`
+- Admin area (roles, fresh sign-in, audit, cases, reports, removed listings, suspensions) → `docs/adr/0031-admin-area.md`
+- ID verification (Stripe Identity, the €150 deposit rule) → `docs/adr/0032-id-verification.md`
 
 ---
 
 ## Current phase
 
-**Phase 6 – Trust & Social** (update this line as phases complete; see roadmap in `README.md`): reviews, trust score, ID verification, and the admin area (deciding damage claims, reported messages and listings, suspensions). Phases 3–5 are done, backend and PWA. Earlier phases' follow-ups are listed in the roadmap.
+**Phase 7 – Hardening** (update this line as phases complete; see roadmap in `README.md`): the observability stack, e2e tests (Playwright, golden path in Stripe test mode) and the VPS deployment, plus the follow-ups marked "(Phase 7)" in the roadmap and ARCHITECTURE §10. Phases 3–6 are done, backend and PWA.
 
 - Only build what the current phase needs. If a task seems to require a later-phase feature, stop and ask.
 - Messaging and Reviews start as modules inside `apps/bookings` until their event contracts settle.

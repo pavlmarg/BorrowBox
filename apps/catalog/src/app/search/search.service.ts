@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 import {
+  ratingAverage,
   DESCRIPTION_EXCERPT_MAX_LENGTH,
   FEATURED_ITEMS_MAX,
   ITEM_FREE_LIMIT,
@@ -142,6 +143,7 @@ export class SearchService {
         id: row.lender_id,
         displayName: row.lender_name,
         photo: row.lender_photo ?? null,
+        ...stars(row),
         bio: row.lender_bio ?? null,
       },
       approximateLocation: { lat: row.public_lat, lng: row.public_lng },
@@ -262,6 +264,7 @@ export class SearchService {
         id: row.lender_id,
         displayName: row.lender_name,
         photo: row.lender_photo ?? null,
+        ...stars(row),
       },
       // ACTIVE items always have a location (a database CHECK).
       approximateLocation: {
@@ -271,4 +274,18 @@ export class SearchService {
       distanceBand: distanceBand(row.distance_m),
     };
   }
+}
+
+/** The lender's stars as Bookings last counted them (ADR-0030). */
+function stars(row: {
+  lender_rating_count: number;
+  lender_rating_total: number;
+}): { ratingAverage: number | null; ratingCount: number } {
+  return {
+    ratingAverage: ratingAverage({
+      count: row.lender_rating_count,
+      total: row.lender_rating_total,
+    }),
+    ratingCount: row.lender_rating_count,
+  };
 }

@@ -122,6 +122,11 @@ export class AuthController {
     type: ApiErrorResponse,
     description: 'INVALID_CREDENTIALS',
   })
+  @ApiResponse({
+    status: 403,
+    type: ApiErrorResponse,
+    description: 'ACCOUNT_SUSPENDED (ADR-0031)',
+  })
   async login(
     @Body() body: LoginBody,
     @CorrelationId() correlationId: string,
@@ -146,6 +151,11 @@ export class AuthController {
     status: 401,
     type: ApiErrorResponse,
     description: 'INVALID_REFRESH_TOKEN',
+  })
+  @ApiResponse({
+    status: 403,
+    type: ApiErrorResponse,
+    description: 'ACCOUNT_SUSPENDED (ADR-0031)',
   })
   async refresh(
     @Req() req: Request,

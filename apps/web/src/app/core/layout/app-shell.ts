@@ -549,7 +549,11 @@ export class AppShell {
   );
   /** Signed-out visitors don't see pages they can't open (E3). */
   protected readonly mainNav = computed(() =>
-    MAIN_NAV.filter((item) => this.signedIn() || !item.requiresAuth),
+    MAIN_NAV.filter(
+      (item) =>
+        (this.signedIn() || !item.requiresAuth) &&
+        (!item.requiresAdmin || this.auth.user()?.role === 'ADMIN'),
+    ),
   );
   protected readonly footerNav = FOOTER_NAV;
   /**

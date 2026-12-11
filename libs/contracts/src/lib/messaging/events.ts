@@ -56,6 +56,9 @@ export const OFFER_WITHDRAW_REASONS = [
   'REPLACED',
   'ITEM_DELETED',
   'ACCOUNT_DELETED',
+  /** An admin removed the listing or suspended one of the two (ADR-0031). */
+  'ITEM_REMOVED',
+  'ACCOUNT_SUSPENDED',
 ] as const;
 export type OfferWithdrawReason = (typeof OFFER_WITHDRAW_REASONS)[number];
 
@@ -70,5 +73,22 @@ export interface OfferWithdrawnV1Payload {
 }
 export const OfferWithdrawnV1 = defineEvent<OfferWithdrawnV1Payload>()(
   'offer.withdrawn',
+  1,
+);
+
+/**
+ * An admin removed a reported message (ADR-0031). The sender is emailed
+ * the reasons (`note`); the text itself never travels.
+ */
+export interface MessageRemovedV1Payload {
+  messageId: string;
+  conversationId: string;
+  itemId: string;
+  itemTitle: string;
+  senderId: string;
+  note: string;
+}
+export const MessageRemovedV1 = defineEvent<MessageRemovedV1Payload>()(
+  'message.removed',
   1,
 );

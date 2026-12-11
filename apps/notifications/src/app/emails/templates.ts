@@ -197,9 +197,17 @@ function english(input: TemplateInput): EmailContent {
         paragraphs: [
           data.reason === 'ITEM_DELETED'
             ? `${item} was removed, so the booking for ${period} is cancelled.`
-            : data.reason === 'ACCOUNT_DELETED'
-              ? `The booking of ${item} for ${period} is cancelled because an account was closed.`
-              : `${other} cancelled the booking of ${item} for ${period}.`,
+            : data.reason === 'ITEM_REMOVED'
+              ? `${item} was taken down by BorrowBox, so the booking for ${period} is cancelled.`
+              : data.reason === 'ACCOUNT_DELETED'
+                ? `The booking of ${item} for ${period} is cancelled because an account was closed.`
+                : data.reason === 'ACCOUNT_SUSPENDED'
+                  ? `The booking of ${item} for ${period} is cancelled because an account was suspended.`
+                  : `${other} cancelled the booking of ${item} for ${period}.`,
+          ...(data.reason === 'ITEM_REMOVED' ||
+          data.reason === 'ACCOUNT_SUSPENDED'
+            ? ['Any payment comes back in full.']
+            : []),
         ],
         action: booking,
       };
@@ -306,6 +314,74 @@ function english(input: TemplateInput): EmailContent {
         subject: `The damage claim for ${item} was decided`,
         paragraphs: [
           `Our team decided that ${euros(data.amountCents, 'en')} of the ${deposit} deposit goes to the lender; the rest goes back to the renter.`,
+        ],
+        action: booking,
+      };
+    case 'REVIEW_INVITED':
+      return {
+        ...base,
+        subject:
+          data.round === 2
+            ? `A reminder: how was ${item}?`
+            : `How did it go with ${other}?`,
+        paragraphs: [
+          `Your booking of ${item} is complete. Leave ${other} a review: a few stars and, if you like, a few words.`,
+          `Reviews stay hidden until you have both written yours, so neither sees the other's first. You can review until ${when(data.reviewUntil, 'en')}.`,
+        ],
+        action: { ...booking, label: 'Write a review' },
+      };
+    case 'REVIEW_RECEIVED':
+      return {
+        ...base,
+        subject: `${other} reviewed you`,
+        paragraphs: [
+          `${other} gave you ${data.rating} of 5 stars for ${item}. The review is now on your profile.`,
+          'You can reply to it once, publicly.',
+        ],
+        action: { ...booking, label: 'See the review' },
+      };
+    case 'HANDOFF_DECIDED':
+      return {
+        ...base,
+        subject: `We decided about the booking of ${item}`,
+        paragraphs: [
+          data.reason === 'NO_HANDOFF'
+            ? `Our team decided that the pickup of ${item} (${period}) did not happen. The booking has expired and the renter gets everything they paid back.`
+            : data.reason === 'PICKED_UP'
+              ? `Our team decided that the pickup of ${item} (${period}) happened. The rental goes on as usual; scan the return code when the item comes back.`
+              : `Our team decided that ${item} was returned. If there is a deposit, the lender can report damage for 48 hours; then it is refunded.`,
+          `Our reasons: ${data.note ?? ''}`,
+        ],
+        action: booking,
+      };
+    case 'LISTING_REMOVED':
+      return {
+        ...base,
+        subject: `We removed your listing ${item}`,
+        paragraphs: [
+          `${item} is no longer shown on BorrowBox, and its bookings that had not started were cancelled with full refunds.`,
+          `Our reasons: ${data.note ?? ''}`,
+          'You can delete the listing. If you think this was a mistake, reply to this email.',
+        ],
+        action: { label: 'My items', url: `${input.webBaseUrl}/my-items` },
+      };
+    case 'MESSAGE_REMOVED':
+      return {
+        ...base,
+        subject: `We removed one of your messages about ${item}`,
+        paragraphs: [
+          'After a report, our team removed the text of one of your messages. The other person no longer sees it.',
+          `Our reasons: ${data.note ?? ''}`,
+        ],
+        action: chat,
+      };
+    case 'REVIEW_REMOVED':
+      return {
+        ...base,
+        subject: `We removed your review about ${item}`,
+        paragraphs: [
+          `After a report, our team took down your review of ${other}.`,
+          `Our reasons: ${data.note ?? ''}`,
         ],
         action: booking,
       };
@@ -464,9 +540,17 @@ function greek(input: TemplateInput): EmailContent {
         paragraphs: [
           data.reason === 'ITEM_DELETED'
             ? `${item} αφαιρέθηκε, οπότε η κράτηση για ${period} ακυρώθηκε.`
-            : data.reason === 'ACCOUNT_DELETED'
-              ? `Η κράτηση για ${item} (${period}) ακυρώθηκε επειδή έκλεισε ένας λογαριασμός.`
-              : `${other} ακύρωσε την κράτηση για ${item} (${period}).`,
+            : data.reason === 'ITEM_REMOVED'
+              ? `${item} αφαιρέθηκε από το BorrowBox, οπότε η κράτηση για ${period} ακυρώθηκε.`
+              : data.reason === 'ACCOUNT_DELETED'
+                ? `Η κράτηση για ${item} (${period}) ακυρώθηκε επειδή έκλεισε ένας λογαριασμός.`
+                : data.reason === 'ACCOUNT_SUSPENDED'
+                  ? `Η κράτηση για ${item} (${period}) ακυρώθηκε επειδή ανεστάλη ένας λογαριασμός.`
+                  : `${other} ακύρωσε την κράτηση για ${item} (${period}).`,
+          ...(data.reason === 'ITEM_REMOVED' ||
+          data.reason === 'ACCOUNT_SUSPENDED'
+            ? ['Ό,τι πλήρωσες επιστρέφεται ολόκληρο.']
+            : []),
         ],
         action: booking,
       };
@@ -574,6 +658,77 @@ function greek(input: TemplateInput): EmailContent {
         subject: `Αποφασίστηκε το αίτημα ζημιάς για ${item}`,
         paragraphs: [
           `Η ομάδα μας αποφάσισε ότι ${euros(data.amountCents, 'el')} από την εγγύηση των ${deposit} αποδίδονται στον δανειστή· τα υπόλοιπα επιστρέφονται στον δανειζόμενο.`,
+        ],
+        action: booking,
+      };
+    case 'REVIEW_INVITED':
+      return {
+        ...base,
+        subject:
+          data.round === 2
+            ? `Υπενθύμιση: πώς πήγε με ${item};`
+            : `Πώς πήγε με ${other};`,
+        paragraphs: [
+          `Η κράτηση για ${item} ολοκληρώθηκε. Άφησε μια αξιολόγηση για ${other}: μερικά αστέρια και, αν θέλεις, λίγα λόγια.`,
+          `Οι αξιολογήσεις μένουν κρυφές μέχρι να γράψετε και οι δύο, οπότε κανείς δεν βλέπει πρώτος του άλλου. Μπορείς να αξιολογήσεις έως ${when(data.reviewUntil, 'el')}.`,
+        ],
+        action: { ...booking, label: 'Γράψε αξιολόγηση' },
+      };
+    case 'REVIEW_RECEIVED':
+      return {
+        ...base,
+        subject: `${other} σε αξιολόγησε`,
+        paragraphs: [
+          `${other} σου έδωσε ${data.rating} από 5 αστέρια για ${item}. Η αξιολόγηση φαίνεται πλέον στο προφίλ σου.`,
+          'Μπορείς να απαντήσεις δημόσια, μία φορά.',
+        ],
+        action: { ...booking, label: 'Δες την αξιολόγηση' },
+      };
+    case 'HANDOFF_DECIDED':
+      return {
+        ...base,
+        subject: `Αποφασίσαμε για την κράτηση για ${item}`,
+        paragraphs: [
+          data.reason === 'NO_HANDOFF'
+            ? `Η ομάδα μας αποφάσισε ότι η παραλαβή για ${item} (${period}) δεν έγινε. Η κράτηση έληξε και ο δανειζόμενος παίρνει πίσω ό,τι πλήρωσε.`
+            : data.reason === 'PICKED_UP'
+              ? `Η ομάδα μας αποφάσισε ότι η παραλαβή για ${item} (${period}) έγινε. Η ενοικίαση συνεχίζεται κανονικά· σαρώστε τον κωδικό επιστροφής όταν επιστραφεί.`
+              : `Η ομάδα μας αποφάσισε ότι ${item} επιστράφηκε. Αν υπάρχει εγγύηση, ο δανειστής μπορεί να αναφέρει ζημιά για 48 ώρες· μετά επιστρέφεται.`,
+          `Το σκεπτικό μας: ${data.note ?? ''}`,
+        ],
+        action: booking,
+      };
+    case 'LISTING_REMOVED':
+      return {
+        ...base,
+        subject: `Αφαιρέσαμε την αγγελία σου ${item}`,
+        paragraphs: [
+          `${item} δεν εμφανίζεται πια στο BorrowBox και οι κρατήσεις της που δεν είχαν ξεκινήσει ακυρώθηκαν με πλήρη επιστροφή χρημάτων.`,
+          `Το σκεπτικό μας: ${data.note ?? ''}`,
+          'Μπορείς να διαγράψεις την αγγελία. Αν πιστεύεις ότι έγινε λάθος, απάντησε σε αυτό το email.',
+        ],
+        action: {
+          label: 'Τα αντικείμενά μου',
+          url: `${input.webBaseUrl}/my-items`,
+        },
+      };
+    case 'MESSAGE_REMOVED':
+      return {
+        ...base,
+        subject: `Αφαιρέσαμε ένα μήνυμά σου για ${item}`,
+        paragraphs: [
+          'Μετά από αναφορά, η ομάδα μας αφαίρεσε το κείμενο ενός μηνύματός σου. Ο άλλος δεν το βλέπει πια.',
+          `Το σκεπτικό μας: ${data.note ?? ''}`,
+        ],
+        action: chat,
+      };
+    case 'REVIEW_REMOVED':
+      return {
+        ...base,
+        subject: `Αφαιρέσαμε την αξιολόγησή σου για ${item}`,
+        paragraphs: [
+          `Μετά από αναφορά, η ομάδα μας αφαίρεσε την αξιολόγησή σου για ${other}.`,
+          `Το σκεπτικό μας: ${data.note ?? ''}`,
         ],
         action: booking,
       };

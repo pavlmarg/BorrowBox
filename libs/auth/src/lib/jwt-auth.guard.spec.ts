@@ -1,7 +1,7 @@
 import { UnauthorizedException, type ExecutionContext } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import { InvalidAccessTokenError, type AuthUser } from './access-token';
-import { JwtAuthGuard, RpcJwtAuthGuard } from './jwt-auth.guard';
+import { JwtAuthGuard, RpcAdminGuard, RpcJwtAuthGuard } from './jwt-auth.guard';
 
 const TOKEN = 'aaa.bbb.ccc';
 const USER: AuthUser = {
@@ -9,11 +9,25 @@ const USER: AuthUser = {
   tokenId: 't-1',
   sessionId: 's-1',
   expiresAt: new Date('2026-10-01T10:15:00Z'),
+  role: 'USER',
+  authTime: new Date('2026-10-01T10:00:00Z'),
 };
+const ADMIN_TOKEN = 'adm.bbb.ccc';
+const STALE_ADMIN_TOKEN = 'old.bbb.ccc';
 
 const verifier = {
   verify: jest.fn(async (token: string) => {
     if (token === TOKEN) return USER;
+    if (token === ADMIN_TOKEN) {
+      return { ...USER, role: 'ADMIN' as const, authTime: new Date() };
+    }
+    if (token === STALE_ADMIN_TOKEN) {
+      return {
+        ...USER,
+        role: 'ADMIN' as const,
+        authTime: new Date(Date.now() - 31 * 60_000),
+      };
+    }
     throw new InvalidAccessTokenError('ERR_JWS_INVALID');
   }),
 };
@@ -100,6 +114,35 @@ describe('RpcJwtAuthGuard', () => {
     const message = { correlationId: 'c', accessToken: TOKEN, data: {} };
     await expect(guard.canActivate(rpcContext(message))).rejects.toThrow(
       'boom',
+    );
+  });
+});
+
+describe('RpcAdminGuard', () => {
+  const guard = new RpcAdminGuard(verifier);
+  const message = (accessToken: string) => ({
+    correlationId: 'c',
+    accessToken,
+    data: {},
+  });
+
+  it('lets in an admin who signed in within 30 minutes', async () => {
+    await expect(
+      guard.canActivate(rpcContext(message(ADMIN_TOKEN))),
+    ).resolves.toBe(true);
+  });
+
+  it.each([
+    [TOKEN, 'FORBIDDEN'],
+    [STALE_ADMIN_TOKEN, 'REAUTHENTICATION_REQUIRED'],
+    ['x.y.z', 'UNAUTHENTICATED'],
+  ])('refuses %s with %s', async (token, code) => {
+    const err = await guard
+      .canActivate(rpcContext(message(token)))
+      .catch((e) => e);
+    expect(err).toBeInstanceOf(RpcException);
+    expect((err as RpcException).getError()).toEqual(
+      expect.objectContaining({ code }),
     );
   });
 });

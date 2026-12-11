@@ -122,6 +122,44 @@ describe('access tokens', () => {
     );
   });
 
+  it('carries the role and the sign-in time across refreshes', async () => {
+    const signer = await createAccessTokenSigner({
+      privateKeyPem: keys.privateKeyPem,
+      keyId: KEY_ID,
+    });
+    const signedIn = new Date('2026-12-01T10:00:00Z');
+    const now = new Date(Date.now() - 1000);
+    const { token } = await signer.sign(
+      {
+        userId: USER_ID,
+        sessionId: SESSION_ID,
+        role: 'ADMIN',
+        authTime: signedIn,
+      },
+      now,
+    );
+    const user = await verifier.verify(token);
+    expect(user.role).toBe('ADMIN');
+    expect(user.authTime).toEqual(signedIn);
+  });
+
+  it('treats tokens without a role as a user signed in when issued', async () => {
+    const user = await verifier.verify(
+      await craft(keys.privateKey, undefined, undefined, { sid: SESSION_ID }),
+    );
+    expect(user.role).toBe('USER');
+    expect(user.authTime.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('rejects an unknown role', async () => {
+    await rejects(
+      await craft(keys.privateKey, undefined, undefined, {
+        sid: SESSION_ID,
+        role: 'ROOT',
+      }),
+    );
+  });
+
   it('rejects a token without a string session id', async () => {
     await rejects(await craft(keys.privateKey, undefined, undefined, {}));
     await rejects(

@@ -15,7 +15,8 @@ import {
   toPhotoView,
   type ItemRow,
 } from '../items/items.repository';
-import { isLenderDeleted } from '../lenders/lenders.repository';
+import { assertNotRemoved } from '../items/items.service';
+import { isLenderBlocked } from '../lenders/lenders.repository';
 import { CatalogError } from '../rpc/rpc-errors';
 import { PhotoQueue } from './photo-queue';
 import { PhotoStorage } from './photo-storage';
@@ -156,17 +157,18 @@ export class PhotosService {
     });
   }
 
-  /** The caller's live item, locked; refuses accounts already deleted. */
+  /** The caller's live item, locked; refuses blocked accounts and removed items. */
   private async lockItem(
     tx: EntityManager,
     user: AuthUser,
     itemId: string,
   ): Promise<ItemRow> {
-    if (await isLenderDeleted(tx, user.userId)) {
+    if (await isLenderBlocked(tx, user.userId)) {
       throw new CatalogError('UNAUTHENTICATED', 'Authentication required');
     }
     const item = await lockOwnItem(tx, itemId, user.userId);
     if (!item || item.status === 'DELETED') throw ITEM_NOT_FOUND();
+    assertNotRemoved(item.status);
     return item;
   }
 }

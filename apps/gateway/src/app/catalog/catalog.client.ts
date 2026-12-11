@@ -21,6 +21,11 @@ const STATUS: Record<CatalogErrorCode, HttpStatus> = {
   PHOTO_LIMIT_REACHED: HttpStatus.CONFLICT,
   // Publishing needs a verified email: the lender must act, not retry.
   EMAIL_NOT_VERIFIED: HttpStatus.FORBIDDEN,
+  // Reporting one's own listing (ADR-0031).
+  OWN_ITEM: HttpStatus.CONFLICT,
+  // Admin calls: not an admin, or signed in too long ago.
+  FORBIDDEN: HttpStatus.FORBIDDEN,
+  REAUTHENTICATION_REQUIRED: HttpStatus.FORBIDDEN,
   INTERNAL: HttpStatus.INTERNAL_SERVER_ERROR,
 };
 

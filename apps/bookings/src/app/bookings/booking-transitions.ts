@@ -30,6 +30,7 @@ import {
   type HandoffTimes,
 } from '../handoff/handoff.repository';
 import { addBookingLine } from '../messaging/system-messages';
+import { openReviewWindow } from '../reviews/review-window';
 import { assertTransition } from './booking-state';
 import {
   findBooking,
@@ -58,6 +59,8 @@ export type BookingMove =
       reason: BookingCancelReason;
       /** With ACCOUNT_DELETED: whose account was erased (ADR-0021). */
       erasedUserId?: string;
+      /** With ACCOUNT_SUSPENDED: whose account was suspended (ADR-0031). */
+      suspendedUserId?: string;
     };
 
 export type Cause = { correlationId: string } | { causedBy: EventEnvelope };
@@ -110,6 +113,8 @@ export async function moveBooking(
     envelopeFor(move, snapshot, options, times.claimUntil ?? null),
   );
   await addBookingLine(tx, booking, LINES[move.to], pushes);
+  // The two may now review each other (ADR-0030).
+  if (move.to === 'COMPLETED') await openReviewWindow(tx, booking, at, cause);
   return (await findBooking(tx, booking.id)) as BookingRow;
 }
 
@@ -257,6 +262,9 @@ function envelopeFor(
           ...snapshot,
           reason: move.reason,
           ...(move.erasedUserId ? { erasedUserId: move.erasedUserId } : {}),
+          ...(move.suspendedUserId
+            ? { suspendedUserId: move.suspendedUserId }
+            : {}),
         },
         options,
       );
@@ -266,22 +274,33 @@ function envelopeFor(
 /**
  * Cancels each of `ids` (open or paid bookings the caller has locked)
  * because the item or an account is gone. Used by the event consumers;
- * `erasedUserId` names the erased account for ACCOUNT_DELETED.
+ * `accountUserId` names the erased or suspended account for
+ * ACCOUNT_DELETED / ACCOUNT_SUSPENDED (Payments tells the sides apart by it).
  */
 export async function cancelBookings(
   tx: EntityManager,
   ids: string[],
-  reason: 'ITEM_DELETED' | 'ACCOUNT_DELETED',
+  reason:
+    'ITEM_DELETED' | 'ITEM_REMOVED' | 'ACCOUNT_DELETED' | 'ACCOUNT_SUSPENDED',
   cause: EventEnvelope,
   pushes: ChatPushes | null,
-  erasedUserId?: string,
+  accountUserId?: string,
 ): Promise<void> {
   for (const id of ids) {
     const booking = (await findBooking(tx, id)) as BookingRow;
     await moveBooking(
       tx,
       booking,
-      { to: 'CANCELLED', reason, ...(erasedUserId ? { erasedUserId } : {}) },
+      {
+        to: 'CANCELLED',
+        reason,
+        ...(accountUserId && reason === 'ACCOUNT_DELETED'
+          ? { erasedUserId: accountUserId }
+          : {}),
+        ...(accountUserId && reason === 'ACCOUNT_SUSPENDED'
+          ? { suspendedUserId: accountUserId }
+          : {}),
+      },
       { causedBy: cause },
       pushes,
     );

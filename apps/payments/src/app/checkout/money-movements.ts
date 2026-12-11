@@ -95,7 +95,8 @@ export function causeOf(booking: PaymentBookingRow): CancellationCause {
   if (!booking.was_paid) return { by: 'LATE_PAYMENT' };
   const renterCancelled =
     booking.close_reason === 'RENTER' ||
-    (booking.close_reason === 'ACCOUNT_DELETED' &&
+    ((booking.close_reason === 'ACCOUNT_DELETED' ||
+      booking.close_reason === 'ACCOUNT_SUSPENDED') &&
       booking.erased_user_id === booking.renter_id);
   if (renterCancelled && booking.closed_at && booking.start_at) {
     return {

@@ -584,6 +584,13 @@ export class LenderSummaryResponse {
     description: 'Public profile photo (ADR-0024); null for none',
   })
   photo!: ProfilePhotoUrlsResponse | null;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Their stars from reviews (ADR-0030): one decimal, or null',
+  })
+  ratingAverage!: number | null;
+  @ApiProperty() ratingCount!: number;
 }
 
 /** The lender on an item's own page: also their bio (ADR-0025). */
@@ -717,6 +724,13 @@ export class LenderProfileResponse {
   @ApiProperty({ format: 'date-time' }) updatedAt!: string;
 }
 
+export class ItemReportExportResponse {
+  @ApiProperty({ format: 'uuid' }) itemId!: string;
+  @ApiProperty() reason!: string;
+  @ApiProperty({ type: String, nullable: true }) details!: string | null;
+  @ApiProperty({ format: 'date-time' }) at!: string;
+}
+
 export class CatalogDataExportResponse {
   @ApiProperty({ format: 'date-time' }) exportedAt!: string;
   @ApiProperty({ type: LenderProfileResponse, nullable: true })
@@ -729,4 +743,9 @@ export class CatalogDataExportResponse {
   })
   emailVerifiedAt!: string | null;
   @ApiProperty({ type: [OwnItemResponse] }) items!: OwnItemResponse[];
+  @ApiProperty({
+    type: [ItemReportExportResponse],
+    description: 'Listings the caller reported (ADR-0031)',
+  })
+  itemReports!: ItemReportExportResponse[];
 }

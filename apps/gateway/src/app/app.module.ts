@@ -24,6 +24,16 @@ import {
 } from './bookings/bookings.client';
 import { validateConfig, type GatewayConfig } from './config';
 import { CATALOG_PROXY, CatalogClient } from './catalog/catalog.client';
+import { AdminController } from './admin/admin.controller';
+import { ItemReportsController } from './items/item-reports.controller';
+import {
+  ReviewsController,
+  UserReviewsController,
+} from './reviews/reviews.controller';
+import {
+  IdentityWebhooksController,
+  IdVerificationController,
+} from './verification/id-verification.controller';
 import { HealthController } from './health.controller';
 import { FallbackThrottlerStorage } from './http/fallback-throttler-storage';
 import { DEFAULT_LIMIT } from './http/rate-limits';
@@ -98,6 +108,12 @@ const configModule = ConfigModule.forRoot({
     CheckoutController,
     PayoutsController,
     StripeWebhooksController,
+    ReviewsController,
+    UserReviewsController,
+    ItemReportsController,
+    IdVerificationController,
+    IdentityWebhooksController,
+    AdminController,
     HealthController,
   ],
   providers: [

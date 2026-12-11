@@ -10,12 +10,20 @@ import type { ItemCategory } from './categories';
  * point, and never a field that could hold the exact one.
  */
 
-export const ITEM_STATUSES = ['DRAFT', 'ACTIVE', 'PAUSED', 'DELETED'] as const;
+export const ITEM_STATUSES = [
+  'DRAFT',
+  'ACTIVE',
+  'PAUSED',
+  'DELETED',
+  'REMOVED',
+] as const;
 /**
  * - `DRAFT`: being set up; not searchable.
  * - `ACTIVE`: published; searchable and bookable (Phase 3).
  * - `PAUSED`: hidden by the lender for a while.
  * - `DELETED`: removed; kept as a tombstone because bookings may reference it.
+ * - `REMOVED`: taken down by an admin (ADR-0031): hidden, and its lender
+ *   can only delete it; an admin may restore it (to `PAUSED`).
  */
 export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
@@ -83,6 +91,9 @@ export interface LenderSummary {
   displayName: string;
   /** Their public profile photo (ADR-0024), or null. */
   photo: ProfilePhotoUrls | null;
+  /** Their stars from reviews (ADR-0030): one decimal, or null without any. */
+  ratingAverage: number | null;
+  ratingCount: number;
 }
 
 /** The lender on an item's own page: also their bio (ADR-0025). */

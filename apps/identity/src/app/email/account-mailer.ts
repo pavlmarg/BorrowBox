@@ -6,12 +6,14 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { EntityManager } from 'typeorm';
-import type { Locale } from '@borrowbox/contracts';
+import type { Locale, SuspensionReason } from '@borrowbox/contracts';
 import type { Mailer } from '@borrowbox/mailer';
 import type { IdentityConfig } from '../config';
 import {
   passwordChangedMessage,
   resetPasswordMessage,
+  suspendedMessage,
+  unsuspendedMessage,
   verifyEmailMessage,
 } from './templates';
 
@@ -96,6 +98,29 @@ export class AccountMailer implements OnApplicationShutdown {
     return this.mailer.send({
       to: to.email,
       ...resetPasswordMessage(to.locale, to.name, url),
+    });
+  }
+
+  sendSuspended(
+    to: Recipient,
+    reason: SuspensionReason,
+    note: string,
+    until: Date | null,
+  ): Promise<void> {
+    return this.mailer.send({
+      to: to.email,
+      ...suspendedMessage(to.locale, to.name, reason, note, until),
+    });
+  }
+
+  sendUnsuspended(to: Recipient): Promise<void> {
+    return this.mailer.send({
+      to: to.email,
+      ...unsuspendedMessage(
+        to.locale,
+        to.name,
+        `${this.webBaseUrl}/auth/login`,
+      ),
     });
   }
 

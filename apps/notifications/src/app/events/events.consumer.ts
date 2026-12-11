@@ -18,7 +18,13 @@ import {
   BookingRequestedV1,
   BookingReturnedV1,
   BookingReviewRequestedV1,
+  BookingReviewResolvedV1,
   ConversationUnreadV1,
+  ItemRemovedV1,
+  MessageRemovedV1,
+  ReviewCreatedV1,
+  ReviewInvitedV1,
+  ReviewRemovedV1,
   OfferSentV1,
   PaymentFailedV1,
   PaymentRefundedV1,
@@ -56,6 +62,12 @@ import {
   onReturned,
   onReviewRequested,
   onUnread,
+  onItemRemoved,
+  onMessageRemoved,
+  onReviewCreated,
+  onReviewInvited,
+  onReviewRemoved,
+  onReviewResolved,
 } from '../emails/plan';
 import {
   forgetRecipient,
@@ -78,6 +90,12 @@ import {
   ProfilePayload,
   RegisteredPayload,
   ReturnedPayload,
+  ItemRemovedPayload,
+  MessageRemovedPayload,
+  ReviewCreatedPayload,
+  ReviewInvitedPayload,
+  ReviewRemovedPayload,
+  ReviewResolvedPayload,
   ReviewRequestedPayload,
   UnreadPayload,
   UserIdPayload,
@@ -123,6 +141,12 @@ export class EventsConsumer implements OnApplicationBootstrap {
         PaymentSettledV1.routingKey,
         OfferSentV1.routingKey,
         ConversationUnreadV1.routingKey,
+        ReviewInvitedV1.routingKey,
+        ReviewCreatedV1.routingKey,
+        BookingReviewResolvedV1.routingKey,
+        ItemRemovedV1.routingKey,
+        MessageRemovedV1.routingKey,
+        ReviewRemovedV1.routingKey,
       ],
       handler: (envelope, { routingKey }) => this.handle(envelope, routingKey),
     });
@@ -203,6 +227,28 @@ export class EventsConsumer implements OnApplicationBootstrap {
         return queue(onOfferSent(parsePayload(envelope, OfferSentPayload)));
       case ConversationUnreadV1.routingKey:
         return queue(onUnread(parsePayload(envelope, UnreadPayload)));
+      case ReviewInvitedV1.routingKey:
+        return queue(
+          onReviewInvited(parsePayload(envelope, ReviewInvitedPayload)),
+        );
+      case ReviewCreatedV1.routingKey:
+        return queue(
+          onReviewCreated(parsePayload(envelope, ReviewCreatedPayload)),
+        );
+      case BookingReviewResolvedV1.routingKey:
+        return queue(
+          onReviewResolved(parsePayload(envelope, ReviewResolvedPayload)),
+        );
+      case ItemRemovedV1.routingKey:
+        return queue(onItemRemoved(parsePayload(envelope, ItemRemovedPayload)));
+      case MessageRemovedV1.routingKey:
+        return queue(
+          onMessageRemoved(parsePayload(envelope, MessageRemovedPayload)),
+        );
+      case ReviewRemovedV1.routingKey:
+        return queue(
+          onReviewRemoved(parsePayload(envelope, ReviewRemovedPayload)),
+        );
       default:
         throw new InvalidEventError(routingKey, ['routingKey']);
     }

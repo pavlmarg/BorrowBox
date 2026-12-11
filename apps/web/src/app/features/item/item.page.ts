@@ -14,6 +14,12 @@ import { Title } from '@angular/platform-browser';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AuthStore } from '../../core/auth/auth.store';
 import { LanguageService } from '../../core/i18n/language';
+import { Stars } from '../../shared/stars/stars';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { firstValueFrom } from 'rxjs';
+import type { ReportItemBody } from '../../api/models';
+import { ReportItemDialog } from './report-item.dialog';
 import { Avatar } from '../../shared/avatar/avatar';
 import { ItemCard } from '../../shared/catalog/item-card';
 import { ResultRow } from '../../shared/catalog/result-row';
@@ -45,6 +51,7 @@ import { ItemStore } from './item.store';
     ItemGallery,
     BookPanel,
     AskLender,
+    Stars,
   ],
   providers: [ItemStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -172,6 +179,13 @@ import { ItemStore } from './item.store';
                     <strong class="lender-name">{{
                       item.lender.displayName
                     }}</strong>
+                    @if (item.lender.ratingAverage; as rating) {
+                      <bb-stars
+                        class="lender-stars"
+                        [rating]="rating"
+                        [count]="item.lender.ratingCount"
+                      />
+                    }
                   </div>
                 </a>
                 @if (item.lender.bio) {
@@ -189,6 +203,16 @@ import { ItemStore } from './item.store';
                     })
                   }}
                 </p>
+                @if (canReport()) {
+                  <button
+                    mat-button
+                    type="button"
+                    class="report"
+                    (click)="report(item.id)"
+                  >
+                    {{ t('item.report.button') }}
+                  </button>
+                }
               </aside>
             </div>
 
@@ -381,6 +405,10 @@ import { ItemStore } from './item.store';
     .listed {
       margin: 12px 0 0;
     }
+    .report {
+      color: var(--mat-sys-on-surface-variant);
+      margin-top: 8px;
+    }
 
     .more {
       margin-top: 40px;
@@ -480,6 +508,8 @@ export class ItemPage {
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   private readonly transloco = inject(TranslocoService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
 
   protected readonly rates = computed(() => {
     const item = this.store.item();
@@ -489,6 +519,11 @@ export class ItemPage {
     () =>
       this.store.item() !== null &&
       this.auth.user()?.id === this.store.item()?.lender.id,
+  );
+
+  /** Signed-in visitors may report a listing that isn't theirs (ADR-0031). */
+  protected readonly canReport = computed(
+    () => this.auth.isAuthenticated() && !this.isOwner(),
   );
 
   constructor() {
@@ -508,6 +543,30 @@ export class ItemPage {
 
   protected reload(): void {
     void this.store.load(this.id());
+  }
+
+  protected async report(itemId: string): Promise<void> {
+    const body = await firstValueFrom(
+      this.dialog
+        .open<ReportItemDialog, unknown, ReportItemBody | undefined>(
+          ReportItemDialog,
+          { width: '440px', maxWidth: 'calc(100vw - 32px)' },
+        )
+        .afterClosed(),
+    );
+    if (!body) return;
+    const code = await this.store.report(itemId, body);
+    this.snackBar.open(
+      this.transloco.translate(
+        code === null
+          ? 'item.report.done'
+          : code === 'OWN_ITEM'
+            ? 'item.report.own'
+            : `errors.${code}`,
+      ),
+      undefined,
+      { duration: 4000 },
+    );
   }
 
   /**

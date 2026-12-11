@@ -1,4 +1,4 @@
-import { createHash, generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -766,6 +766,75 @@ describe('Gateway (integration)', () => {
           .expect(200);
         expect(res.body.photo).toBeNull();
       });
+    });
+  });
+
+  describe('admin area (ADR-0031)', () => {
+    const adminBearer = async (minutesAgo: number) =>
+      `Bearer ${
+        (
+          await signer.sign({
+            userId: user.id,
+            sessionId: 'sess-1',
+            role: 'ADMIN',
+            authTime: new Date(Date.now() - minutesAgo * 60_000),
+          })
+        ).token
+      }`;
+
+    it('refuses non-admins and stale admin sign-ins before calling a service', async () => {
+      const plain = await http()
+        .get('/api/admin/counts')
+        .set('Authorization', await bearer());
+      expect(plain.status).toBe(403);
+      expect(plain.body.code).toBe('FORBIDDEN');
+
+      const stale = await http()
+        .get('/api/admin/counts')
+        .set('Authorization', await adminBearer(31));
+      expect(stale.status).toBe(403);
+      expect(stale.body.code).toBe('REAUTHENTICATION_REQUIRED');
+
+      expect((await http().get('/api/admin/counts')).status).toBe(401);
+      expect(bookings.callsTo(BookingsRpc.adminCounts)).toHaveLength(0);
+    });
+
+    it('adds up the queues of Bookings and Catalog for a fresh admin', async () => {
+      bookings.on(BookingsRpc.adminCounts, () => ({
+        inReview: 1,
+        disputes: 2,
+        messageReports: 3,
+        reviewReports: 4,
+      }));
+      catalog.on(CatalogRpc.adminItemReports, () => ({ reports: [] }));
+      const res = await http()
+        .get('/api/admin/counts')
+        .set('Authorization', await adminBearer(5));
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        inReview: 1,
+        disputes: 2,
+        messageReports: 3,
+        reviewReports: 4,
+        itemReports: 0,
+      });
+    });
+
+    it('needs a note on decisions, and finds people by email or id only', async () => {
+      const auth = await adminBearer(5);
+      const noNote = await http()
+        .post(`/api/admin/reports/items/${randomUUID()}`)
+        .set('Authorization', auth)
+        .send({ action: 'REMOVE', note: 'short' });
+      expect(noNote.status).toBe(400);
+      expect(noNote.body.code).toBe('VALIDATION_FAILED');
+
+      const both = await http()
+        .post('/api/admin/users/find')
+        .set('Authorization', auth)
+        .send({});
+      expect(both.status).toBe(400);
+      expect(identity.callsTo(IdentityRpc.adminFindUser)).toHaveLength(0);
     });
   });
 

@@ -68,6 +68,8 @@ export interface MessageRow {
   sender_id: string | null;
   body: string | null;
   deleted: boolean;
+  /** An admin removed it (ADR-0031). */
+  removed_at: Date | null;
   system_code: SystemMessageCode | null;
   booking_id: string | null;
   offer_id: string | null;
@@ -82,8 +84,11 @@ const SELECT_CONVERSATIONS = `
          c.renter_reminded_at, c.lender_reminded_at,
          r.display_name AS renter_name, l.display_name AS lender_name,
          r.photo AS renter_photo, l.photo AS lender_photo,
-         (COALESCE(i.status = 'DELETED', false)
-          OR r.deleted_at IS NOT NULL OR l.deleted_at IS NOT NULL) AS closed,
+         (COALESCE(i.status IN ('DELETED', 'REMOVED'), false)
+          OR r.deleted_at IS NOT NULL OR l.deleted_at IS NOT NULL
+          OR (r.suspended AND (r.suspended_until IS NULL OR r.suspended_until > now()))
+          OR (l.suspended AND (l.suspended_until IS NULL OR l.suspended_until > now()))
+         ) AS closed,
          EXISTS (SELECT 1 FROM bookings b
                   WHERE b.item_id = c.item_id AND b.renter_id = c.renter_id
                     AND b.status = ANY($1::text[])) AS unlocked
@@ -100,7 +105,7 @@ const OFFER_COLUMNS = `
 
 const SELECT_MESSAGES = `
   SELECT m.id, m.conversation_id, m.kind, m.sender_id, m.body, m.deleted,
-         m.system_code, m.booking_id, m.offer_id, m.created_at,
+         m.removed_at, m.system_code, m.booking_id, m.offer_id, m.created_at,
          CASE WHEN o.id IS NULL THEN NULL ELSE json_build_object(
            'id', o.id, 'conversation_id', o.conversation_id,
            'item_id', o.item_id, 'lender_id', o.lender_id,

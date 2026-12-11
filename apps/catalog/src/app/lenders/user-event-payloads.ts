@@ -1,11 +1,15 @@
 import { Type } from 'class-transformer';
 import {
+  IsInt,
+  IsISO8601,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
   MaxLength,
+  Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import {
@@ -69,4 +73,35 @@ export class UserVerifiedPayload {
 export class UserDeletionPayload {
   @IsUUID()
   userId!: string;
+}
+
+/** `user.suspended.v1` (ADR-0031): `until` null for no end. */
+export class UserSuspendedPayload {
+  @IsUUID()
+  userId!: string;
+
+  @ValidateIf((_, value) => value !== null)
+  @IsISO8601({ strict: true })
+  until!: string | null;
+}
+
+/** A person's stars as Bookings counted them (ADR-0030). */
+export class RatingSummaryPayload {
+  @IsInt()
+  @Min(0)
+  count!: number;
+
+  @IsInt()
+  @Min(0)
+  total!: number;
+}
+
+/** `review.created.v1` / `review.removed.v1`: only the reviewed person's stars. */
+export class ReviewStarsPayload {
+  @IsUUID()
+  subjectId!: string;
+
+  @ValidateNested()
+  @Type(() => RatingSummaryPayload)
+  subject!: RatingSummaryPayload;
 }

@@ -1,3 +1,4 @@
+import type { AdminNoteRequest, UserRole } from '../admin/admin';
 import type { PhotoContentType } from '../catalog/validation';
 import type { ProfilePhotoUploadStatus, ProfilePhotoUrls } from './photos';
 
@@ -41,6 +42,17 @@ export type IdentityErrorCode =
   | 'INVALID_STATE'
   /** Unknown or erased account (public profiles). */
   | 'NOT_FOUND'
+  /**
+   * The account is suspended (ADR-0031): signing in is refused. Only given
+   * after the password (or Google) proved who it is.
+   */
+  | 'ACCOUNT_SUSPENDED'
+  /** An admin action by someone who isn't an admin, or on another admin. */
+  | 'FORBIDDEN'
+  /** Stripe Identity didn't answer, or isn't set up here (ADR-0032). */
+  | 'PROVIDER_UNAVAILABLE'
+  /** A Stripe webhook whose signature doesn't match its body. */
+  | 'INVALID_SIGNATURE'
   /** Unexpected failure; details are only in Identity's logs. */
   | 'INTERNAL';
 
@@ -68,7 +80,88 @@ export interface UserProfile {
   photoUpload: ProfilePhotoUploadStatus | null;
   /** The public bio (ADR-0025), or null for none. */
   bio: string | null;
+  /** `ADMIN` shows the admin area (ADR-0031). */
+  role: UserRole;
+  /** Where the ID check stands (ADR-0032). */
+  idVerification: IdVerificationStatus;
   createdAt: string;
+}
+
+/**
+ * The ID check with Stripe Identity (ADR-0032): `NONE` never started,
+ * `PENDING` started or being checked, `REQUIRES_INPUT` Stripe couldn't
+ * verify it (try again), `VERIFIED` done for good.
+ */
+export const ID_VERIFICATION_STATUSES = [
+  'NONE',
+  'PENDING',
+  'REQUIRES_INPUT',
+  'VERIFIED',
+] as const;
+export type IdVerificationStatus = (typeof ID_VERIFICATION_STATUSES)[number];
+
+/** Open Stripe's ID check at `url`; it comes back to `/settings#verification`. */
+export interface IdVerificationStart {
+  url: string;
+}
+
+/** A Stripe Identity webhook, passed through by the gateway untouched. */
+export interface IdentityWebhookRequest {
+  payload: string;
+  signature: string;
+}
+
+// --- Suspensions and admins (ADR-0031) ------------------------------------------
+
+export const SUSPENSION_REASONS = [
+  'FRAUD',
+  'ABUSE',
+  'SPAM',
+  'PROHIBITED_ITEMS',
+  'OTHER',
+] as const;
+export type SuspensionReason = (typeof SUSPENSION_REASONS)[number];
+
+/** An admin suspends an account; `until` empty = until lifted. */
+export interface SuspendUserRequest extends AdminNoteRequest {
+  userId: string;
+  reason: SuspensionReason;
+  /** ISO-8601, in the future; absent for no end. */
+  until?: string;
+}
+
+export interface UnsuspendUserRequest extends AdminNoteRequest {
+  userId: string;
+}
+
+/** Find one account by its email or id (exactly one of the two). */
+export interface AdminFindUserRequest {
+  email?: string;
+  userId?: string;
+}
+
+export interface SuspensionView {
+  reason: SuspensionReason;
+  /** The statement of reasons the person was emailed. */
+  note: string;
+  since: string;
+  /** Null: until an admin lifts it. */
+  until: string | null;
+}
+
+/** An account as the admin area sees it. */
+export interface AdminUserView {
+  id: string;
+  /** Null once erased. */
+  email: string | null;
+  displayName: string | null;
+  role: UserRole;
+  emailVerified: boolean;
+  idVerified: boolean;
+  createdAt: string;
+  deleted: boolean;
+  /** The suspension in force, or null. */
+  suspension: SuspensionView | null;
 }
 
 /**
@@ -220,6 +313,13 @@ export interface IdentityDataExport {
   };
   oauthIdentities: Array<{ provider: OAuthProvider; linkedAt: string }>;
   sessions: Array<{ createdAt: string; expiresAt: string }>;
+  /** The ID check (ADR-0032): its status and when it was verified. */
+  idVerification: {
+    status: IdVerificationStatus;
+    verifiedAt: string | null;
+  };
+  /** Every suspension of the account, newest first (ADR-0031). */
+  suspensions: Array<SuspensionView & { liftedAt: string | null }>;
 }
 
 // --- Patterns ---------------------------------------------------------------
@@ -242,8 +342,15 @@ export const IdentityRpc = {
   requestPhotoUpload: 'identity.me.photo.upload',
   confirmPhoto: 'identity.me.photo.confirm',
   removePhoto: 'identity.me.photo.remove',
+  startIdVerification: 'identity.me.verification.start',
   // Public (no token needed).
   getPublicProfile: 'identity.users.public.get',
+  // Stripe → gateway → Identity (ADR-0032); the signature is the check.
+  receiveIdentityWebhook: 'identity.webhooks.stripe',
+  // The admin area (ADR-0031).
+  adminFindUser: 'identity.admin.users.find',
+  adminSuspend: 'identity.admin.users.suspend',
+  adminUnsuspend: 'identity.admin.users.unsuspend',
 } as const;
 
 /**
@@ -311,6 +418,30 @@ export interface IdentityRpcContract {
   [IdentityRpc.getPublicProfile]: {
     request: PublicProfileRequest;
     response: PublicProfile;
+  };
+  /** INVALID_STATE once verified; a new check replaces an unfinished one. */
+  [IdentityRpc.startIdVerification]: {
+    request: Record<string, never>;
+    response: IdVerificationStart;
+  };
+  [IdentityRpc.receiveIdentityWebhook]: {
+    request: IdentityWebhookRequest;
+    response: void;
+  };
+  /** NOT_FOUND if no account matches. */
+  [IdentityRpc.adminFindUser]: {
+    request: AdminFindUserRequest;
+    response: AdminUserView;
+  };
+  /** Signs them out everywhere; FORBIDDEN for admins (and oneself). */
+  [IdentityRpc.adminSuspend]: {
+    request: SuspendUserRequest;
+    response: AdminUserView;
+  };
+  /** A no-op if not suspended. */
+  [IdentityRpc.adminUnsuspend]: {
+    request: UnsuspendUserRequest;
+    response: AdminUserView;
   };
 }
 
